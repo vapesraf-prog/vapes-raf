@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0a0a"/>
+<title>Vapes Raf — Contabilidad</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0a;--surface:#131313;--surface2:#1a1a1a;--surface3:#222;
+  --border:#242424;--border2:#2e2e2e;
+  --text:#efefef;--text2:#888;--text3:#444;
+  --cyan:#00d4d4;--cyan2:#00a8a8;--cyan-dim:rgba(0,212,212,0.08);--cyan-glow:rgba(0,212,212,0.15);
+  --red:#e05555;--red-bg:rgba(224,85,85,0.1);
+  --green:#3dba7a;--green-bg:rgba(61,186,122,0.1);
+  --amber:#d4a017;--amber-bg:rgba(212,160,23,0.1);
+  --blue:#5b9cf6;--blue-bg:rgba(91,156,246,0.1);
+  --purple:#a78bfa;--purple-bg:rgba(167,139,250,0.1);
+  --r:10px;--rsm:7px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;display:flex;height:100vh;height:100dvh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:224px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo-wrap{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-img{width:42px;height:42px;object-fit:contain;border-radius:50%;flex-shrink:0;image-rendering:auto}
+.logo-text .brand{font-size:14px;font-weight:700;color:var(--cyan);letter-spacing:-.2px;line-height:1.2}
+.logo-text .sub{font-size:10px;color:var(--text3);margin-top:1px;letter-spacing:.3px;text-transform:uppercase}
+.sidebar-nav{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:1px}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:var(--rsm);cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;border:none;background:none;width:100%;text-align:left;font-family:inherit;transition:all .12s;white-space:nowrap}
+.nav-btn svg{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(0,212,212,.18)}
+.nav-btn.active svg{stroke:var(--cyan)}
+.sidebar-foot{padding:10px 14px;border-top:1px solid var(--border);font-size:10px;color:var(--text3);letter-spacing:.3px}
+#sidebar-foot-user{padding:8px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--text2)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:12px}
+.topbar h1{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.mes-pill{font-size:11px;color:var(--cyan);background:var(--cyan-dim);padding:4px 11px;border-radius:20px;border:1px solid rgba(0,212,212,.2);white-space:nowrap}
+.sync-indicator{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);background:var(--surface2);border:1px solid var(--border2);border-radius:20px;padding:4px 10px;white-space:nowrap}
+#sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:background .2s}
+.dolar-wrap{display:flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rsm);padding:4px 9px}
+.dolar-wrap label{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.dolar-wrap input{width:72px;background:none;border:none;outline:none;font-size:13px;font-weight:700;color:var(--amber);font-family:inherit;text-align:right}
+.content{padding:20px 22px;flex:1}
+
+/* ── SECTIONS ── */
+.section{display:none}.section.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px}
+.card-top{border-top:2px solid var(--cyan)}
+.card-title{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+
+/* ── METRICS ── */
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:13px 15px}
+.metric .ml{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.metric .mv{font-size:20px;font-weight:700;line-height:1}
+.metric .ms{font-size:11px;color:var(--text3);margin-top:3px}
+.pos{color:var(--green)}.neg{color:var(--red)}.neu{color:var(--cyan)}.amb{color:var(--amber)}
+
+/* ── FORM ── */
+.fg{margin-bottom:11px}
+.fg label{display:block;font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.fg input,.fg select{width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:var(--rsm);font-size:13px;font-family:inherit;color:var(--text);background:var(--surface2);outline:none;transition:border .15s;appearance:none;-webkit-appearance:none}
+.fg input:focus,.fg select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-glow)}
+.fg select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer}
+.fg select option{background:var(--surface);color:var(--text);padding:8px}
+.btn-p{display:block;width:100%;padding:11px;border-radius:var(--rsm);font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:inherit;background:var(--cyan);color:#000;margin-top:6px;transition:all .15s;letter-spacing:.3px}
+.btn-p:hover{background:var(--cyan2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,212,212,0.25)}
+.btn-p:active{transform:translateY(0);box-shadow:none}
+.btn-x{padding:4px 9px;font-size:11px;border-radius:5px;cursor:pointer;border:1px solid var(--border2);background:none;color:var(--text3);font-family:inherit;transition:all .12s}
+.btn-x:hover{background:var(--red-bg);color:var(--red);border-color:rgba(224,85,85,0.4)}
+
+/* ── POS (punto de venta mejorado) ── */
+.pos-producto-wrap{position:relative}
+.pos-producto-info{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rsm);padding:8px 12px;margin-top:5px;font-size:12px;display:none}
+.pos-precio-auto{color:var(--cyan);font-weight:700;font-size:15px}
+.pos-stock-badge{font-size:10px;padding:2px 8px;border-radius:20px}
+.pos-medio-btns{display:flex;gap:8px;margin-top:5px}
+.pos-medio-btn{flex:1;padding:10px 8px;border-radius:var(--rsm);border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;text-align:center}
+.pos-medio-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.pos-medio-btn.selected{background:var(--cyan-dim);border-color:rgba(0,212,212,.4);color:var(--cyan)}
+.pos-medio-btn.selected-green{background:rgba(61,186,122,0.1);border-color:rgba(61,186,122,.4);color:var(--green)}
+.pos-cant-wrap{display:flex;align-items:center;gap:0;border:1px solid var(--border2);border-radius:var(--rsm);overflow:hidden;background:var(--surface2)}
+.pos-cant-btn{padding:8px 14px;background:none;border:none;color:var(--text2);font-size:18px;cursor:pointer;font-family:inherit;transition:all .12s;flex-shrink:0}
+.pos-cant-btn:hover{background:var(--surface3);color:var(--cyan)}
+.pos-cant-input{flex:1;border:none;background:none;outline:none;font-size:16px;font-weight:700;color:var(--text);font-family:inherit;text-align:center;padding:8px 0}
+.pos-total-preview{background:linear-gradient(135deg,rgba(0,212,212,0.06),rgba(0,212,212,0.02));border:1px solid rgba(0,212,212,0.2);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;display:none}
+.pos-total-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text2);margin-bottom:6px}
+.pos-total-row:last-child{margin-bottom:0;font-size:16px;font-weight:700;color:var(--cyan)}
+.pos-btn-venta{padding:14px;font-size:15px;letter-spacing:.4px;border-radius:var(--rsm);margin-top:0}
+.woo-sync-badge{font-size:9px;background:rgba(91,156,246,.15);color:var(--blue);border:1px solid rgba(91,156,246,.3);border-radius:20px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto;max-height:460px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{position:sticky;top:0;z-index:2;text-align:left;color:var(--text3);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:0 9px 9px;border-bottom:1px solid var(--border);background:var(--surface)}
+tbody td{padding:8px 9px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+.er{text-align:center;color:var(--text3);padding:26px 0;font-size:13px}
+
+/* ── BADGES ── */
+.b{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.2px}
+.b-g{background:var(--green-bg);color:var(--green)}
+.b-r{background:var(--red-bg);color:var(--red)}
+.b-c{background:var(--cyan-dim);color:var(--cyan)}
+.b-a{background:var(--amber-bg);color:var(--amber)}
+.b-b{background:var(--blue-bg);color:var(--blue)}
+.b-p{background:var(--purple-bg);color:var(--purple)}
+.b-gr{background:var(--surface3);color:var(--text2)}
+
+/* ── RES ROWS ── */
+.rr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.rr:last-child{border-bottom:none;font-weight:700;font-size:14px;color:var(--cyan)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--cyan);color:#000;padding:9px 18px;border-radius:var(--rsm);font-size:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9999}
+.toast.show{opacity:1}
+
+/* ── STOCK STATES ── */
+.sw{color:var(--amber);font-weight:700}
+.so{color:var(--green)}
+.sz{color:var(--text3);font-style:italic}
+
+/* ── MES FILTER ── */
+.mf{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.mf label{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.mf input[type=month]{padding:6px 10px;border:1px solid var(--border2);border-radius:6px;font-size:12px;font-family:inherit;background:var(--surface2);color:var(--text);outline:none}
+.mf input[type=month]:focus{border-color:var(--cyan)}
+
+/* ── INVENTARIO ── */
+.inv-sections{display:flex;flex-direction:column;gap:10px}
+.inv-brand{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.inv-brand-hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;transition:background .12s}
+.inv-brand-hdr:hover{background:var(--surface2)}
+.inv-brand-hdr .bname{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.inv-brand-hdr .bstats{display:flex;gap:8px;align-items:center}
+.inv-brand-body{display:none;border-top:1px solid var(--border)}
+.inv-brand.open .inv-brand-body{display:block}
+.inv-modelo{border-bottom:1px solid var(--border)}
+.inv-modelo:last-child{border-bottom:none}
+.inv-modelo-hdr{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:var(--surface2);transition:background .12s}
+.inv-modelo-hdr:hover{background:var(--surface3)}
+.inv-modelo-hdr .mname{font-size:13px;font-weight:600;color:var(--text)}
+.inv-modelo-hdr .minfo{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--text2)}
+.inv-modelo-body{display:none;padding:8px 16px 12px}
+.inv-modelo.open .inv-modelo-body{display:block}
+.inv-modelo-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.inv-meta-item{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 10px}
+.inv-meta-item .iml{font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.inv-meta-item .imv{font-size:14px;font-weight:700}
+.sabores-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.sabor-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sabor-name{font-size:12px;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sabor-stock{font-size:13px;font-weight:700;flex-shrink:0}
+.chevron{transition:transform .15s;flex-shrink:0;opacity:.5}
+.open .chevron{transform:rotate(90deg)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--text2);cursor:pointer;border:none;background:none;font-family:inherit;border-bottom:2px solid transparent;transition:all .12s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+/* ── ESTADO BADGES (reposición) ── */
+.b-urg{background:var(--red-bg);color:var(--red)}
+.b-rec{background:var(--amber-bg);color:var(--amber)}
+.b-suf{background:var(--green-bg);color:var(--green)}
+.b-noc{background:var(--surface3);color:var(--text3)}
+
+/* ── INPUT INLINE (costo editable en inventario) ── */
+.costo-edit{width:90px;padding:4px 7px;border:1px solid var(--border2);border-radius:5px;font-size:12px;font-family:inherit;color:var(--text);background:var(--surface);outline:none;text-align:right}
+.costo-edit:focus{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan-glow)}
+
+/* ── COMPRAS FORM SELECTS ── */
+.fg textarea{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--rsm);font-size:13px;font-family:inherit;color:var(--text);background:var(--surface2);outline:none;resize:vertical;min-height:54px}
+.fg textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-glow)}
+
+/* ── PROGRESS BAR (cobertura de días) ── */
+.cov-bar{width:100%;height:5px;background:var(--surface3);border-radius:3px;overflow:hidden;margin-top:3px}
+.cov-fill{height:100%;border-radius:3px}
+
+/* ── SCROLL TABLE NARROW ── */
+.tw-sm{overflow-x:auto;max-height:340px;overflow-y:auto}
+
+/* ── KPI ROW SMALL ── */
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+@media (max-width:1100px){.g5{grid-template-columns:repeat(2,1fr)}.inv-modelo-meta{grid-template-columns:repeat(2,1fr)}}
+
+.cat-pill{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:3px 9px;border-radius:20px;cursor:pointer;border:1px solid var(--border2);background:var(--surface2);color:var(--text2)}
+.cat-pill.active{background:var(--cyan-dim);color:var(--cyan);border-color:rgba(0,212,212,.3)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--border);font-size:15px;font-weight:700}
+.modal-body{padding:16px 18px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sabor-actions{display:flex;gap:4px;align-items:center}
+.btn-del-sm{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:2px 5px;border-radius:4px;transition:all .12s;flex-shrink:0}
+.btn-del-sm:hover{color:var(--red);background:var(--red-bg)}
+
+/* ── MOBILE TOPBAR TOGGLE (oculto en desktop) ── */
+.menu-toggle{display:none;background:none;border:none;color:var(--text);padding:6px;cursor:pointer;flex-shrink:0}
+.menu-toggle svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-backdrop{display:none}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE — MOBILE / TABLET (≤768px)
+   ══════════════════════════════════════════ */
+@media (max-width:768px){
+  html,body{overscroll-behavior-y:none}
+  body{font-size:14px}
+
+  /* Sidebar se convierte en drawer deslizable */
+  .sidebar{
+    position:fixed;top:0;left:0;height:100%;z-index:1200;
+    width:240px;max-width:78vw;
+    transform:translateX(-100%);
+    transition:transform .22s ease;
+    box-shadow:0 0 30px rgba(0,0,0,.5);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+    z-index:1100;
+  }
+  .sidebar-backdrop.show{display:block}
+  .nav-btn{padding:12px 13px;font-size:14.5px}
+  .nav-btn svg{width:18px;height:18px}
+
+  /* Topbar con botón hamburguesa */
+  .menu-toggle{display:flex;align-items:center;justify-content:center}
+  .topbar{padding:10px 12px env(safe-area-inset-top, 10px);padding-top:calc(10px + env(safe-area-inset-top,0px));gap:8px}
+  .topbar h1{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar-right{gap:6px}
+  .mes-pill{display:none}
+  .sync-indicator{padding:5px 8px}
+  .sync-indicator #sync-txt{display:none}
+  .sync-indicator.alerta{padding:5px 10px}
+  .sync-indicator.alerta #sync-txt{display:inline;font-size:10px}
+  .dolar-wrap{padding:4px 7px}
+  .dolar-wrap label{font-size:9px}
+  .dolar-wrap input{width:58px;font-size:12.5px}
+
+  .content{padding:12px;padding-bottom:80px}
+
+  /* Grids: todo a 1 o 2 columnas según el tamaño */
+  .g2{grid-template-columns:1fr;gap:12px}
+  .g3{grid-template-columns:repeat(2,1fr);gap:8px}
+  .g4{grid-template-columns:repeat(2,1fr);gap:8px}
+  .g5{grid-template-columns:repeat(2,1fr)}
+  .fg2{grid-template-columns:1fr}
+  .inv-modelo-meta{grid-template-columns:repeat(2,1fr)}
+
+  .card{padding:14px 13px}
+  .metric{padding:11px 12px}
+  .metric .mv{font-size:17px}
+
+  /* Inputs táctiles: 16px evita el auto-zoom de iOS, más alto = más fácil de tocar */
+  .fg input,.fg select,.fg textarea{font-size:16px;padding:11px 12px}
+  .pos-cant-input{font-size:17px}
+  .pos-cant-btn{padding:11px 16px;font-size:20px}
+  .btn-p{padding:13px;font-size:14px}
+  .pos-medio-btn{padding:13px 8px;font-size:13px}
+  .dolar-wrap input{font-size:13px}
+
+  /* Tabs: scroll horizontal en vez de wrap apretado */
+  .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .tab{padding:9px 12px;font-size:12.5px;white-space:nowrap;flex-shrink:0}
+
+  /* Tablas: scroll horizontal con momentum, texto legible */
+  .tw,.tw-sm{-webkit-overflow-scrolling:touch;max-height:none}
+  table{font-size:12px}
+  thead th{padding:0 7px 8px;font-size:9.5px}
+  tbody td{padding:9px 7px}
+
+  /* Modales ocupan casi toda la pantalla, con safe-area para notch */
+  .modal-overlay{padding:0;align-items:flex-end}
+  .modal-box{
+    max-width:100%;width:100%;border-radius:14px 14px 0 0;
+    max-height:92vh;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .modal-hdr{padding:14px 16px;font-size:14px}
+  .modal-body{padding:14px 16px}
+
+  /* Inventario: cards de sabores a 2 columnas */
+  .sabores-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .inv-modelo-hdr,.inv-brand-hdr{padding:11px 13px}
+  .inv-modelo-body{padding:8px 13px 11px}
+
+  /* Login: ocupar bien el ancho en pantallas chicas */
+  #login-screen > div{width:88vw;max-width:300px}
+
+  .toast{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));text-align:center}
+  /* Inputs editables dentro de tablas (ej. tabla de comisiones): que no disparen zoom en iOS */
+  table input[type="number"]{font-size:14px!important;padding:8px 8px!important}
+}
+/* Pantallas muy chicas (la mayoría de los celulares en portrait) */
+@media (max-width:420px){
+  .g3,.g4{grid-template-columns:1fr}
+  .pos-medio-btns{flex-direction:column}
+  .sabores-grid{grid-template-columns:1fr}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:flex-start;justify-content:center;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch">
+  <div style="width:280px;text-align:center;margin-top:18vh;padding-bottom:40px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:28px">
+      <div style="font-size:18px;font-weight:700;color:var(--cyan);letter-spacing:-.2px">vapes.raf</div>
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px">Contabilidad</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <input type="text" id="login-user" placeholder="Usuario" autocomplete="off" style="padding:12px;border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface2);color:var(--text);font-size:16px;font-family:inherit"/>
+      <input type="password" id="login-pass" placeholder="Contraseña" autocomplete="off" style="padding:12px;border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface2);color:var(--text);font-size:16px;font-family:inherit" onkeydown="if(event.key==='Enter'){event.preventDefault();intentarLogin();}"/>
+      <button type="button" class="btn-p" id="btn-login-entrar" style="margin-top:4px">Entrar</button>
+      <div id="login-error" style="display:none;color:var(--red);font-size:11.5px;margin-top:2px">Usuario o contraseña incorrectos</div>
+    </div>
+  </div>
+</div>
+
+
+
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <img class="logo-img" src="data:image/png;base64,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ExobG7F582asX78eDQ0NWLduPdasWYMPP/wQa9aswapVq7BixQqsWLES77//PrZu3Wo9dolYsLlnPuKLFxufnQYec5zR52yc8LjN7KXd7uzZszB06FCjz15wwYWYOfOhVO0U/PKX12P8+PFGn73ttttx+eU/Lvp3w4cPx2OPPVJVLKVs2rQJTzzxBO68cyrmz5+/3d8nHevJkydh/PgzjD5788234Iorrvz0/9fU1ODss7+O7373Oxg0aJDRNlavXo3f/vZ3+NOfbkVjY2OiWAsqneh32WUwzj77bIwbdwoGDhyYqo1FixbjL3+5AzNmzMDmzZtTbaOYfv12wDe/+Q2cdtpp2HHHHTPbbsHf/jYP55zz75ltT9OtCm6zsix/CRDgQ4BGWJmmM3XqNOPPnnrqqVW11alTJ4wZM8b481OmTK2qvbS6dOmCsWPHYtq0KXjooZkYOXLvNn/vaq7tsstgPPTQTFx77S+Mkz8A9OvXD1deeQUeffQRfOlLX0rcbrn+DRgwABMn/hLz58/DhRdekDr5A8Cee47Addddi/nz/1b13AK2xf2d71yIZ555Gt/73vesJH/KFs/blQVXAMS806X1ffr0GcZXiaNHH4nevXunbuvYY49BfX290WdffvllvPLKK6nbysrIkXvjgQfuxwUXfLvNn9vej/vvvz8effQR7L33Xqm3scceu2PmzAdwyCEHG/+bcv06/fTT8OSTc3DmmeNRW1ubOq72Bg4ciJtumoybb/4jevbsmWobdXV1uOmmybj00v9C586dM4tNK2nnGZdC63twBQBlL+2kX7t2LR591GzJqq6uDmPHjk3VDgCMGzfO+LN33jkldTtZq62txY9/fDkuueRHbf7c1q/w7bffvpg69c7UybC1+vp63H77bdhvv33Lfq5cX2pqanDVVVfgxhsno3v37lXHVMrxxx+H++77KwYN2inxv73++usSzS8pQktWlD2vBUDMEzSWvie5DXDaaemWanv37o3Ro480+uwnn3yC++9/IFU7Nl100fcxZswJ2/15lvNkxx13xJ/+dAu6deuW2Ta7dOmCP//5VvTv/7mif18p/muv/QUmTJiQWTzlDB06BHfffRf69etn/G8OO+xQnHHG6RajIiCe82ExPvtupQDI+ruKpNdTTz2F5cuXG3123333wS677JK4jbFjx6KuzuwLLQ888CAaGhoSt+HCtdf+ouhtjKxOEGPGnJAo+Znq27cvJk+etN2fV4r7oou+j69//azM4yln8ODBuPXWW4zny6WXXmo5IiIzNvKq+dcAR4zIJfkmQGi0fHVPWpz5fB533XX3dkvcpZx66jhMmjQ5URunnmq+PJv24b+Wlha89NJLWLRoMV577TUsWbIEH3ywGg0NDWhoaMCWLVvQtWsX9OzZC5///Oexzz4jcfzxxye6z963b1+cd963MHnyjdv9XSGZStq3rR1xxBEYO/YkPPjgTKOC5cADD8DFF/8wURvPPPMspk27CwsWLMAHH3yAlpYWDBgwAIceeigmTDgPQ4Z80Wg7I0eOxI9+dDGuvfZ/yn5u0KCdsNdeexpt8+OPP8bUqdMwb948LFv2Fj766CM0Njaivr4e3bt3R+/evTBkyBDsvvvu2G233TBq1P7o0aOH0bYl0XKlriVOawzf3ZNslCL+KqCN7WqJs9rt9u/fH88++7TRw11vv/02DjvsCONtDx48GE89tf3X6YpZsmQJjj76mIqfa/01wKeeehoPPPAAHn/8caxe/eF2n600JkcdNRqTJ09C3759jWJ87733cMABB6G5ubns5wrtJvkaYHtvv/02brvtdsyZMxcrV65ELpfDwIEDcdRRo3Huuedi112Trca8+eabOPLIo9DS0lL2c3V1dXj88cew225m3yJYv349fvCDH5Z8niSXy336LMWECecZbbOxsRFHH30Mli1bVvIz55xzNn7xi2sqbuvNN5fh9NPPwIcfbj8/SqmtrcXIkXvjiCOOwLHHHoPhw4cDyO5rgJq+/mdju1riTLLNrL8CCAT6EGD01Z8wq1atwpw5c4w+u+uuu2Lfffcx3naSq3/Th/+am5vxyCOPYMyYE3HmmV/DnXdOKZr8TcyZMxdnnDHe+OUuAwcOrPhQHVD9Q4LTpk3DUUd9Bb///R+wdOlSbNy4EQ0NDVi6dCl+//s/4KijjsZdd92daJtf/OIXccwxX6n4udNOO9U4+W/evBlf//o5FR8mbW5uxtVX/xRTp5qt8HTo0AH/8R/fK/uZnXfe2WhbEydOSpT8gW3xLlz4AiZOnIQTTjgRxx57PP7whz/igw8+SLQdcifEvBJkAaBFiBOqlKlT7zL+bJLvbY8bd4rR57Zs2YIZM/5q9NnXXnsNEyb8X7z88qKKnzXZh0uWvJ7omwdHHGG+ApJmCj300MO4+OJLyr4gZ/Pmzbj44h/hsceS3Xc844zKqxHnn2/+0N+kSZPxwgsvlPz79uN/9dU/w8cff2y07VNOORk77FB6ZWaHHXYw2s67775r9LliCvG/9tpr+O///jkuvtjsVllIYjoPSuO9AODOz57E5a+5c+fi/fffN/rs2LEnGT2kNXLkSHzhC18w2uYjjzxinBiSMhmXJ554wnh7e+2V/vv5lTQ0NOCyyy43up3T0tKCSy+9PNGb9I4++qiy35UfNmwYdt99d6NtbdiwATfffEvJvy827g0NDcaFXl1dHY47rvStyq5duxptZ//99zP6nCsSj38qzveYWisAQvwmgO+dpVlzczPuuedeo8/26dPH6Gt9yZb/7b75r9LcWLFihfG2TJfH07jjjjuxevVqo8/mcjmsWrUK99xzj/H2O3bsiFGjRpX8++OPN3s2CAAefviRksVHufF+7rnnjNsYPXp0yb8zLRgvueRHOPPM8cbfLCjg+cSOEMfVVj5NVgDwVwGpCtOm3WX8IGGlF68keXHQW2+9hWeffdbos9Uod+JJchXdv39/1NTYqc0ffPDBT58fqPTfZ/8m2W80tH+9cWtf/nLp4qC9559/vuifVzrBr1q1yriNcs9brFmzxmgbXbp0wQ03XI8XX1yI3//+f/G9730PJ510InbffXd07NjROBaiTCTI08H+GqC0r8OVYitOidt999138dRTT+HQQw+t+NljjvkK6uvrS35n//DDDyt7/7a1qVOnZTIWPXr0wKhR+2PYsGEYMmQIBg3aCf369UOPHj3Rrdu2X4BLehVYTF1dHXr37m2cgExt3LgRL730cuJ/9/zzz6O5udn4Fb3llviT3N644YbrccMN1xt/Po1+/fqhV69eRa/2X3zxxUTb6tWrF8aMOaHNC51aWlqwcuVKLFu2DK+9tgSvvPIKFixYaPxujKS0Lf9ruVrXEmdSwRYAJNOUKdOMCoDOnTtjzJgxuPvu4k+imy7/NzU14Z577k1duNTX1+OMM07HySefjH333cfalXl7Xbp0yXybr7/+eqox2Lp1K95++2188Ytm37PfaafiP5TTo0ePTF5BnLVBg3bargDI5XJ47rnn0NTUVFVRV1NTg0GDBmHQoEE4/PDDP/3z9957D3PnPomZMx/C008/XfGrk0Q2eH8IENBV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" alt="Vapes Raf"/>
+    <div class="logo-text">
+      <div class="brand">vapes.raf</div>
+      <div class="sub">Contabilidad</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-btn active" onclick="go('dashboard',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard
+    </button>
+    <button class="nav-btn" onclick="go('ventas',this)">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>Ventas
+    </button>
+    <button class="nav-btn" onclick="go('gastos',this)">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Gastos
+    </button>
+    <button class="nav-btn" onclick="go('inventario',this)">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>Inventario
+    </button>
+    <button class="nav-btn" onclick="go('aldana',this)">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Aldana
+    </button>
+    <button class="nav-btn" onclick="go('caja',this)">
+      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>Caja
+    </button>
+    <button class="nav-btn" onclick="go('compras',this)">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Compras
+    </button>
+    <button class="nav-btn" onclick="go('reposicion',this)">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Reposición
+    </button>
+    <button class="nav-btn" onclick="go('capital',this)">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Capital
+    </button>
+    <button class="nav-btn" onclick="go('woocommerce',this)" style="color:var(--blue)">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>WooCommerce
+    </button>
+  </nav>
+  <div class="sidebar-foot" id="sidebar-foot">v2.0 · Rafaela, Santa Fe</div>
+</aside>
+<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+<div class="main">
+  <div class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Abrir menú">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <h1 id="page-title">Dashboard</h1>
+    <div class="topbar-right">
+      <div class="sync-indicator" id="sync-indicator" title="Estado de sincronización">
+        <span id="sync-dot"></span>
+        <span id="sync-txt">Conectando...</span>
+      </div>
+      <div class="dolar-wrap">
+        <label>USD $</label>
+        <input type="number" id="tipo-cambio" value="1320" min="1" onchange="onDolarChange()" placeholder="1320"/>
+      </div>
+      <span class="mes-pill" id="mes-actual"></span>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="section active">
+      <div class="g4" id="dash-metrics"></div>
+      <div class="g2">
+        <div class="card card-top"><div class="card-title">Resultado del mes</div><div id="dash-resumen"></div></div>
+        <div class="card card-top"><div class="card-title">Últimas ventas</div><div id="dash-ultimas"></div></div>
+      </div>
+
+      <div class="g4" id="dash-capital-metrics" style="margin-top:4px"></div>
+
+      <div class="g2">
+        <div class="card card-top">
+          <div class="card-title">Top productos vendidos (30 días)</div>
+          <div id="dash-top-productos"></div>
+        </div>
+        <div class="card card-top">
+          <div class="card-title">Alertas de reposición</div>
+          <div id="dash-alertas-repo"></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card card-top">
+          <div class="card-title">Productos clavados</div>
+          <div id="dash-clavados"></div>
+        </div>
+        <div class="card card-top">
+          <div class="card-title">Próximos a agotarse</div>
+          <div id="dash-por-agotar"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ranking inteligente de compras — Top 8 prioridades</div>
+        <div class="tw"><table>
+          <thead><tr><th>Producto</th><th>Stock</th><th>Días cobertura</th><th>Estado</th></tr></thead>
+          <tbody id="dash-ranking-compras"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- VENTAS -->
+    <div id="ventas" class="section">
+      <div class="g2">
+        <div class="card card-top">
+          <div class="card-title">
+            Punto de venta
+            <span id="woo-status-badge" style="display:none" class="woo-sync-badge">● WooCommerce</span>
+          </div>
+
+          <!-- Producto -->
+          <div class="fg pos-producto-wrap">
+            <label>Producto</label>
+            <select id="v-prod" onchange="onProdChange()"><option value="">Seleccioná un producto...</option></select>
+            <div class="pos-producto-info" id="pos-prod-info">
+              <span style="font-size:11px;color:var(--text2)" id="pos-prod-nombre">—</span>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span id="pos-prod-stock" class="pos-stock-badge"></span>
+                <span class="pos-precio-auto" id="pos-prod-precio"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cantidad con +/- -->
+          <div class="fg">
+            <label>Cantidad</label>
+            <div class="pos-cant-wrap">
+              <button class="pos-cant-btn" onclick="cambiarCant(-1)">−</button>
+              <input class="pos-cant-input" type="number" id="v-cant" min="1" value="1" oninput="actualizarPreview()"/>
+              <button class="pos-cant-btn" onclick="cambiarCant(1)">+</button>
+            </div>
+          </div>
+
+          <!-- Medio de pago como botones -->
+          <div class="fg">
+            <label>Medio de pago</label>
+            <div class="pos-medio-btns">
+              <button class="pos-medio-btn selected" id="btn-ef" onclick="seleccionarMedio('Efectivo')">
+                💵 Efectivo
+              </button>
+              <button class="pos-medio-btn" id="btn-tr" onclick="seleccionarMedio('Transferencia')">
+                📱 Transferencia
+              </button>
+            </div>
+            <input type="hidden" id="v-medio" value="Efectivo"/>
+          </div>
+
+          <!-- Fecha (compacta) -->
+          <div class="fg">
+            <label>Fecha</label>
+            <input type="date" id="v-fecha"/>
+          </div>
+
+          <!-- Preview total -->
+          <div class="pos-total-preview" id="v-preview">
+            <div class="pos-total-row"><span>Precio unitario</span><span id="prev-precio-unit" class="neu"></span></div>
+            <div class="pos-total-row"><span>Comisión Aldana</span><span id="prev-com" class="amb"></span></div>
+            <div class="pos-total-row"><span>Tu ganancia neta</span><span id="prev-gan" class="pos"></span></div>
+            <div class="pos-total-row"><span>TOTAL A COBRAR</span><span id="prev-total-cobrar" class="neu"></span></div>
+          </div>
+
+          <button class="btn-p pos-btn-venta" onclick="registrarVenta()">Registrar venta</button>
+          <input type="hidden" id="v-precio"/>
+          <input type="hidden" id="v-vend" value="Aldana"/>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Historial de ventas</div>
+          <div class="tw"><table>
+            <thead><tr><th>Fecha</th><th>Producto</th><th>Cant</th><th>Total</th><th>G.Neta</th><th>Pago</th><th></th></tr></thead>
+            <tbody id="tabla-ventas"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GASTOS -->
+    <div id="gastos" class="section">
+      <div class="g2">
+        <div class="card card-top">
+          <div class="card-title">Registrar gasto</div>
+          <div class="fg"><label>Descripción</label><input type="text" id="g-desc" placeholder="Ej: Compra mercadería Elfbar"/></div>
+          <div class="fg"><label>Categoría</label>
+            <select id="g-cat"><option>Mercadería</option><option>Flete</option><option>Publicidad</option><option>Servicios</option><option>Comisión MP</option><option>Otro</option></select>
+          </div>
+          <div class="fg"><label>Monto $</label><input type="number" id="g-monto" placeholder="0"/></div>
+          <div class="fg"><label>Medio de pago</label>
+            <select id="g-medio"><option value="Transferencia">Transferencia</option><option value="Efectivo">Efectivo</option><option value="Mercado Pago">Mercado Pago</option></select>
+          </div>
+          <div class="fg"><label>Fecha</label><input type="date" id="g-fecha"/></div>
+          <button class="btn-p" onclick="registrarGasto()">Registrar gasto</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Historial de gastos</div>
+          <div class="tw"><table>
+            <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Monto</th><th>Medio</th><th></th></tr></thead>
+            <tbody id="tabla-gastos"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVENTARIO -->
+    <div id="inventario" class="section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap">
+        <div style="font-size:12px;color:var(--text3)" id="inv-resumen"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-p" style="width:auto;padding:7px 14px;font-size:12px;background:var(--surface3);color:var(--text)" onclick="abrirModalProducto()">+ Nuevo producto</button>
+          <button class="btn-p" style="width:auto;padding:7px 14px;font-size:12px" onclick="expandirTodo()">Expandir todo</button>
+        </div>
+      </div>
+      <div class="inv-sections" id="inv-container"></div>
+    </div>
+
+    <!-- MODAL NUEVO PRODUCTO -->
+    <div id="modal-producto" class="modal-overlay" style="display:none">
+      <div class="modal-box">
+        <div class="modal-hdr">
+          <span>Nuevo producto</span>
+          <button class="btn-x" onclick="cerrarModalProducto()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="fg">
+            <label>Marca</label>
+            <input type="text" id="np-marca" list="lista-marcas" placeholder="Ej: Elfbar / EBCreate (o escribí una nueva)"/>
+            <datalist id="lista-marcas"></datalist>
+          </div>
+          <div class="fg">
+            <label>Categoría</label>
+            <select id="np-categoria">
+              <option value="Vapes descartables">Vapes descartables</option>
+              <option value="Pods recargables">Pods recargables</option>
+              <option value="Líquidos">Líquidos</option>
+              <option value="THC / Cannabis">THC / Cannabis</option>
+              <option value="AirPods">AirPods</option>
+              <option value="__nueva__">+ Crear categoría nueva...</option>
+            </select>
+            <input type="text" id="np-categoria-nueva" placeholder="Nombre de la categoría nueva" style="display:none;margin-top:6px"/>
+          </div>
+          <div class="fg">
+            <label>Modelo</label>
+            <input type="text" id="np-modelo" list="lista-modelos" placeholder="Ej: ELFBAR ICE KING 40K (o uno nuevo)"/>
+            <datalist id="lista-modelos"></datalist>
+          </div>
+          <div class="fg">
+            <label>Sabor / variante</label>
+            <input type="text" id="np-sabor" placeholder="Ej: Watermelon Ice"/>
+          </div>
+          <div class="fg2">
+            <div class="fg"><label>Stock inicial</label><input type="number" id="np-stock" min="0" value="0"/></div>
+            <div class="fg"><label>Costo USD por unidad</label><input type="number" id="np-costo-usd" min="0" step="0.01" placeholder="0"/></div>
+          </div>
+          <div class="fg2">
+            <div class="fg"><label>Precio de venta $</label><input type="number" id="np-precio" min="0" placeholder="0"/></div>
+            <div class="fg"><label>Comisión Aldana $</label><input type="number" id="np-comision" min="0" placeholder="0"/></div>
+          </div>
+          <div class="fg"><label>Stock mínimo (alerta)</label><input type="number" id="np-min" min="0" value="3"/></div>
+          <button class="btn-p" onclick="guardarProductoNuevo()">Guardar producto</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WOOCOMMERCE -->
+    <div id="woocommerce" class="section">
+      <div class="g2">
+        <div class="card card-top" style="border-top-color:var(--blue)">
+          <div class="card-title">Configuración WooCommerce</div>
+          <div id="woo-estado" style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding:10px 12px;background:var(--surface2);border-radius:var(--rsm);font-size:12px">
+            <span id="woo-dot" style="width:8px;height:8px;border-radius:50%;background:var(--text3);flex-shrink:0"></span>
+            <span id="woo-estado-txt">Sin configurar</span>
+          </div>
+          <div class="fg">
+            <label>URL de tu tienda WooCommerce</label>
+            <input type="text" id="woo-url" placeholder="https://tutienda.com"/>
+          </div>
+          <div class="fg">
+            <label>Consumer Key (ck_...)</label>
+            <input type="text" id="woo-key" placeholder="ck_xxxxxxxxxxxxxxxxxxxxxxxx"/>
+          </div>
+          <div class="fg">
+            <label>Consumer Secret (cs_...)</label>
+            <input type="password" id="woo-secret" placeholder="cs_xxxxxxxxxxxxxxxxxxxxxxxx"/>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.6">
+            Generá las credenciales en tu WooCommerce:<br>
+            <strong style="color:var(--text2)">Ajustes → Avanzado → REST API → Agregar clave</strong><br>
+            Permiso necesario: <strong style="color:var(--amber)">Lectura/Escritura</strong>
+          </div>
+          <button class="btn-p" style="background:var(--blue);margin-bottom:8px" onclick="probarConexionWoo()">Probar conexión</button>
+          <button class="btn-p" style="background:var(--surface3);color:var(--text)" onclick="guardarConfigWoo()">Guardar configuración</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Sincronización de stock</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.8;margin-bottom:16px">
+            Una vez conectado, cada vez que registrés una venta en este POS:<br>
+            <span style="color:var(--green)">✓</span> El stock se descuenta en WooCommerce automáticamente<br>
+            <span style="color:var(--green)">✓</span> Los productos deben tener el mismo nombre en ambos sistemas<br>
+            <span style="color:var(--amber)">⚠</span> El SKU o nombre del producto en WooCommerce tiene que coincidir con el nombre acá
+          </div>
+          <div class="card-title" style="margin-top:8px">Mapeo de productos</div>
+          <div id="woo-mapeo-info" style="font-size:12px;color:var(--text3);padding:12px 0">Conectá primero para ver el mapeo de productos.</div>
+          <div id="woo-mapeo-tabla" style="display:none">
+            <div class="tw"><table>
+              <thead><tr><th>Producto local</th><th>WooCommerce SKU</th><th>Stock WC</th><th>Estado</th></tr></thead>
+              <tbody id="tabla-woo-mapeo"></tbody>
+            </table></div>
+          </div>
+          <button class="btn-p" style="background:var(--surface3);color:var(--text);margin-top:12px" onclick="sincronizarTodoElStock()" id="btn-sync-todo" disabled>
+            Sincronizar todo el stock ahora
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR VENTA -->
+    <div id="modal-editar-venta" class="modal-overlay" style="display:none">
+      <div class="modal-box">
+        <div class="modal-hdr">
+          <span>Editar venta</span>
+          <button class="btn-x" onclick="cerrarModalEditarVenta()">✕</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="ev-id"/>
+          <div class="fg"><label>Producto</label><select id="ev-prod"></select></div>
+          <div class="fg2">
+            <div class="fg"><label>Cantidad</label><input type="number" id="ev-cant" min="1" value="1"/></div>
+            <div class="fg"><label>Precio de venta $</label><input type="number" id="ev-precio"/></div>
+          </div>
+          <div class="fg2">
+            <div class="fg"><label>Medio de pago</label>
+              <select id="ev-medio">
+                <option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option><option value="Mercado Pago">Mercado Pago</option>
+              </select>
+            </div>
+            <div class="fg"><label>Vendedor</label>
+              <select id="ev-vend"><option value="Mercedes">Mercedes</option><option value="Aldana">Aldana</option></select>
+            </div>
+          </div>
+          <div class="fg"><label>Fecha</label><input type="date" id="ev-fecha"/></div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--text2)">
+            El stock se ajusta automáticamente: se devuelve la cantidad vieja y se descuenta la nueva.
+          </div>
+          <button class="btn-p" onclick="guardarEdicionVenta()">Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR COMPRA -->
+    <div id="modal-editar-compra" class="modal-overlay" style="display:none">
+      <div class="modal-box">
+        <div class="modal-hdr">
+          <span>Editar compra</span>
+          <button class="btn-x" onclick="cerrarModalEditarCompra()">✕</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="ec-id"/>
+          <div class="fg"><label>Proveedor</label><input type="text" id="ec-prov"/></div>
+          <div class="fg"><label>Producto</label><select id="ec-prod"></select></div>
+          <div class="fg2">
+            <div class="fg"><label>Cantidad</label><input type="number" id="ec-cant" min="1"/></div>
+            <div class="fg"><label>Precio unitario $</label><input type="number" id="ec-precio-u"/></div>
+          </div>
+          <div class="fg"><label>Fecha</label><input type="date" id="ec-fecha"/></div>
+          <div class="fg"><label>Observaciones</label><textarea id="ec-obs"></textarea></div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--text2)">
+            El stock se ajusta automáticamente. El costo del producto va a quedar en el precio unitario que pongas acá (es el último registrado).
+          </div>
+          <button class="btn-p" onclick="guardarEdicionCompra()">Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALDANA -->
+    <div id="aldana" class="section">
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab active" onclick="setAldanaTab('dia',this)">Mi día</button>
+        <button class="tab" onclick="setAldanaTab('grafico',this)">Mis ventas</button>
+        <button class="tab" onclick="setAldanaTab('comisiones',this)">Tabla de comisiones</button>
+      </div>
+
+      <!-- TAB: DÍA -->
+      <div id="ald-tab-dia">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <input type="date" id="ald-fecha-dia" onchange="renderAldanaDia()"/>
+          <button class="btn-p" style="width:auto;padding:7px 14px;font-size:12px" onclick="irAHoyAldana()">Hoy</button>
+        </div>
+        <div class="g4" id="ald-dia-metrics"></div>
+        <div class="card" style="margin-top:4px">
+          <div class="card-title">Ventas del día</div>
+          <div class="tw"><table>
+            <thead><tr><th>Hora/Fecha</th><th>Producto</th><th>Cant</th><th>Precio</th><th>Total</th><th>Medio</th><th>Comisión</th></tr></thead>
+            <tbody id="tabla-ald-dia"></tbody>
+          </table></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);gap:24px">
+            <span style="font-size:13px;color:var(--text2)">Total facturado:&nbsp;<span class="pos" style="font-weight:700" id="ald-dia-total">$0</span></span>
+            <span style="font-size:13px;color:var(--text2)">Comisión del día:&nbsp;<span class="neu" style="font-weight:700" id="ald-dia-comision">$0</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: GRÁFICO -->
+      <div id="ald-tab-grafico" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <label style="font-size:12px;color:var(--text2)">Últimos</label>
+          <select id="ald-graf-dias" onchange="renderAldanaGrafico()" style="padding:5px 10px;border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface2);color:var(--text);font-size:12px;font-family:inherit">
+            <option value="14">14 días</option>
+            <option value="30" selected>30 días</option>
+            <option value="60">60 días</option>
+            <option value="90">90 días</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="card-title">Unidades vendidas por día</div>
+          <canvas id="ald-canvas" height="220" style="width:100%;display:block"></canvas>
+          <div id="ald-graf-empty" style="display:none;text-align:center;padding:40px;color:var(--text3);font-size:13px">Sin ventas en este período</div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <div class="card-title">Días con más ventas</div>
+          <div class="tw"><table>
+            <thead><tr><th>Fecha</th><th>Unidades</th><th>Total facturado</th><th>Comisión</th></tr></thead>
+            <tbody id="tabla-ald-ranking-dias"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- TAB: TABLA DE COMISIONES -->
+      <div id="ald-tab-comisiones" style="display:none">
+        <div class="card">
+          <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <span>Comisión por modelo — lo que ganás por cada unidad que vendés</span>
+            <span style="font-size:11px;color:var(--text3);font-weight:400">Editá precio y/o comisión y tocá Guardar en la fila</span>
+          </div>
+          <div class="tw"><table>
+            <thead><tr><th>Modelo</th><th>Precio de venta</th><th>Tu comisión por unidad</th><th></th></tr></thead>
+            <tbody id="tabla-comisiones-modelo"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CAJA -->
+    <div id="caja" class="section">
+      <div class="mf"><label>Ver mes:</label><input type="month" id="caja-mes" onchange="renderCaja()"/></div>
+      <div class="g3" id="caja-saldos"></div>
+
+      <div class="g2" style="margin-bottom:0">
+        <div class="card card-top">
+          <div class="card-title">Cierre de caja — arqueo del día</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Ingresá lo que contás físicamente al cerrar el día. El sistema compara contra lo que debería haber según los movimientos registrados.</div>
+          <div class="fg2">
+            <div class="fg"><label>Efectivo contado $</label><input type="number" id="arq-efectivo" min="0" value="0" onchange="calcularArqueo()" oninput="calcularArqueo()"/></div>
+            <div class="fg"><label>Transferencias/MP $</label><input type="number" id="arq-digital" min="0" value="0" onchange="calcularArqueo()" oninput="calcularArqueo()"/></div>
+          </div>
+          <div class="fg"><label>Notas del cierre</label><textarea id="arq-notas" placeholder="Ej: Se pagó mercadería, falta de $500 sin justificar..."></textarea></div>
+          <div id="arq-preview" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:12px;margin-bottom:10px;font-size:12px">
+            <div class="rr"><span>Efectivo esperado</span><span id="arq-esp-ef" class="neu"></span></div>
+            <div class="rr"><span>Digital esperado</span><span id="arq-esp-dig" class="neu"></span></div>
+            <div class="rr" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><span style="font-weight:600">Diferencia efectivo</span><span id="arq-dif-ef" style="font-weight:700"></span></div>
+            <div class="rr"><span style="font-weight:600">Diferencia digital</span><span id="arq-dif-dig" style="font-weight:700"></span></div>
+          </div>
+          <button class="btn-p" onclick="registrarCierre()">Registrar cierre</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Historial de cierres</div>
+          <div class="tw"><table>
+            <thead><tr><th>Fecha</th><th>Ef. contado</th><th>Ef. esperado</th><th>Dif. ef.</th><th>Digital contado</th><th>Dif. dig.</th><th>Notas</th></tr></thead>
+            <tbody id="tabla-cierres"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-title">Todos los movimientos</div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Medio</th><th>Monto</th></tr></thead>
+          <tbody id="tabla-caja"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- COMPRAS -->
+    <div id="compras" class="section">
+      <div class="g2">
+        <div class="card card-top">
+          <div class="card-title">Registrar compra</div>
+          <div class="fg"><label>Proveedor</label><input type="text" id="c-prov" placeholder="Ej: Distribuidora XYZ"/></div>
+          <div class="fg"><label>Producto</label><select id="c-prod"><option value="">Seleccioná un producto...</option></select></div>
+          <div class="fg"><label>Cantidad</label><input type="number" id="c-cant" min="1" value="1"/></div>
+          <div class="fg"><label>Precio unitario $</label><input type="number" id="c-precio-u" placeholder="0" onchange="actualizarTotalCompra()" oninput="actualizarTotalCompra()"/></div>
+          <div class="fg"><label>Precio total $</label><input type="number" id="c-precio-t" placeholder="0" onchange="actualizarUnitarioCompra()" oninput="actualizarUnitarioCompra()"/></div>
+          <div class="fg"><label>Fecha</label><input type="date" id="c-fecha"/></div>
+          <div class="fg"><label>Observaciones</label><textarea id="c-obs" placeholder="Notas opcionales..."></textarea></div>
+          <div id="c-preview" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 12px;margin-bottom:6px;font-size:12px;color:var(--text2);display:none">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Costo actual</span><span id="prev-costo-actual"></span></div>
+            <div style="display:flex;justify-content:space-between"><span>Costo nuevo (esta compra)</span><span class="amb" id="prev-costo-nuevo"></span></div>
+          </div>
+          <button class="btn-p" onclick="registrarCompra()">Registrar compra</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Historial de compras</div>
+          <div class="tw"><table>
+            <thead><tr><th>Fecha</th><th>Proveedor</th><th>Producto</th><th>Cant</th><th>P. Unit.</th><th>Total</th><th></th></tr></thead>
+            <tbody id="tabla-compras"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPOSICIÓN -->
+    <div id="reposicion" class="section">
+      <div class="g4" id="repo-metrics"></div>
+      <div class="tabs">
+        <button class="tab active" onclick="setRepoTab('ranking',this)">Ranking de compra</button>
+        <button class="tab" onclick="setRepoTab('clavados',this)">Productos clavados</button>
+        <button class="tab" onclick="setRepoTab('agotamiento',this)">Pronóstico de agotamiento</button>
+      </div>
+      <div id="repo-ranking" class="card">
+        <div class="card-title">Priorizado por urgencia de reposición</div>
+        <div class="tw"><table>
+          <thead><tr><th>Producto</th><th>Stock</th><th>V.30d</th><th>V.60d</th><th>V.90d</th><th>Prom/día</th><th>Días cobertura</th><th>Estado</th></tr></thead>
+          <tbody id="tabla-repo"></tbody>
+        </table></div>
+      </div>
+      <div id="repo-clavados" class="card" style="display:none">
+        <div class="card-title">Sin ventas — ordenado por antigüedad</div>
+        <div class="tw"><table>
+          <thead><tr><th>Producto</th><th>Stock</th><th>Valor stock (costo)</th><th>Última venta</th><th>Días sin venta</th><th>Estado</th></tr></thead>
+          <tbody id="tabla-clavados"></tbody>
+        </table></div>
+      </div>
+      <div id="repo-agotamiento" class="card" style="display:none">
+        <div class="card-title">Días estimados hasta agotar stock</div>
+        <div class="tw"><table>
+          <thead><tr><th>Producto</th><th>Stock actual</th><th>Promedio ventas/día</th><th>Días restantes est.</th></tr></thead>
+          <tbody id="tabla-agotamiento"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- CAPITAL -->
+    <div id="capital" class="section">
+      <div class="g5" id="capital-metrics"></div>
+      <div class="g2">
+        <div class="card card-top">
+          <div class="card-title">Rentabilidad por categoría</div>
+          <div class="tw"><table>
+            <thead><tr><th>Categoría</th><th>V. compra</th><th>V. venta</th><th>Ganancia pot.</th><th>Margen</th></tr></thead>
+            <tbody id="tabla-rentabilidad"></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Evolución de costos — historial reciente</div>
+          <div class="tw-sm"><table>
+            <thead><tr><th>Fecha</th><th>Producto</th><th>Costo unit.</th><th>Variación</th></tr></thead>
+            <tbody id="tabla-costos"></tbody>
+          </table></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Desglose de rentabilidad por modelo (costo USD → ganancia neta)</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Pasero 10% del costo · Envío Paraguay $250 · Bolsita $300 · todo por unidad, según el dólar actual (${'$'}<span id="dolar-actual-rent"></span>)</div>
+        <div class="tw"><table>
+          <thead><tr><th>Modelo</th><th>Costo USD</th><th>Costo $</th><th>Pasero</th><th>Envío</th><th>Bolsita</th><th>Precio venta</th><th>Gan. bruta</th><th>Comisión Aldana</th><th>Gan. neta</th></tr></thead>
+          <tbody id="tabla-rentabilidad-modelo"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MODELOS = {"ELFBAR ICE KING 40K": {"marca": "Elfbar / EBCreate", "precio_venta": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "sabores": [{"sabor": "Watermelon Ice", "stock": 3}, {"sabor": "Strawberry Ice", "stock": 6}, {"sabor": "Blue Razz Ice", "stock": 6}, {"sabor": "Scary Berry", "stock": 0}, {"sabor": "Dragon Strawnana", "stock": 6}, {"sabor": "Grape Ice", "stock": 2}, {"sabor": "Mango Magic", "stock": 7}, {"sabor": "Double Apple Ice", "stock": 7}, {"sabor": "Peach+", "stock": 0}, {"sabor": "Sour Apple Ice", "stock": 1}, {"sabor": "Strawberry Watermelon", "stock": 12}, {"sabor": "Miami Mint", "stock": 4}, {"sabor": "Neon Twist", "stock": 2}, {"sabor": "Cherry Strazz", "stock": 6}, {"sabor": "Cherry Fuse", "stock": 2}, {"sabor": "Green Apple Slush", "stock": 4}, {"sabor": "Tigers Blood", "stock": 2}], "costoUSD": 9.5}, "ELFBAR BC 15K": {"marca": "Elfbar / EBCreate", "precio_venta": 20000, "ganancia_neta": 10084, "comision_aldana": 3025, "sabores": [{"sabor": "Bubbaloo Grape", "stock": 9}, {"sabor": "Blueberry Ice", "stock": 5}, {"sabor": "Green Aple Ice", "stock": 5}, {"sabor": "Tropical Lemonade", "stock": 3}, {"sabor": "Kiwi Watermelon Apple", "stock": 4}, {"sabor": "Blue Razz Ice", "stock": 4}, {"sabor": "Mango Magic", "stock": 5}, {"sabor": "Icy Mint", "stock": 5}], "costoUSD": 6}, "IGNITE V400 SWEET": {"marca": "Ignite", "precio_venta": 33000, "ganancia_neta": 12760, "comision_aldana": 3828, "sabores": [{"sabor": "Blue Razz Ice", "stock": 0}, {"sabor": "Watermelon Ice", "stock": 0}, {"sabor": "Strawberry Banana", "stock": 0}, {"sabor": "Banana Cherry", "stock": 1}, {"sabor": "Grape Ice", "stock": 3}, {"sabor": "Blueberry Ice", "stock": 0}, {"sabor": "Strawberry Watermelon", "stock": 4}, {"sabor": "Cool Menthol", "stock": 4}], "costoUSD": 9.85}, "SALES MASKING 30ML": {"marca": "Masking", "precio_venta": 16000, "ganancia_neta": 5500, "comision_aldana": 1650, "sabores": [{"sabor": "Kiwi Watermelon", "stock": 1}, {"sabor": "Strawberry Watermelon", "stock": 0}, {"sabor": "Strawberry Kiwi Watermelon", "stock": 1}, {"sabor": "Grape Paradise", "stock": 2}, {"sabor": "Grape Apple Paradice", "stock": 2}, {"sabor": "Mango Ice", "stock": 1}], "costoUSD": 5.8}, "OXVA SLIM PRO KIT": {"marca": "Otros", "precio_venta": 60000, "ganancia_neta": 19900, "comision_aldana": 5970, "sabores": [{"sabor": "Único", "stock": 1}], "costoUSD": 16}, "LOST MARY MIXER 30K": {"marca": "Lost Mary", "precio_venta": 26000, "ganancia_neta": 10460, "comision_aldana": 3138, "sabores": [{"sabor": "WATERMELON ICE", "stock": 0}, {"sabor": "MIX MINT", "stock": 0}, {"sabor": "APPLE GRAPE", "stock": 0}], "costoUSD": 8.5}, "IGNITE V150 PRO": {"marca": "Ignite", "precio_venta": 21000, "ganancia_neta": 6644, "comision_aldana": 1993, "sabores": [{"sabor": "CRANBERRY LEMONADE", "stock": 2}, {"sabor": "WATERMELON MIX", "stock": 0}, {"sabor": "BLUEBERRY ICE", "stock": 2}, {"sabor": "LEMON ICE", "stock": 3}, {"sabor": "SOUR RASPBERRY", "stock": 4}], "costoUSD": 7.7}, "EBCREATE BC PRO 40K": {"marca": "Elfbar / EBCreate", "precio_venta": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "sabores": [{"sabor": "PINK LEMONADE", "stock": 0}, {"sabor": "WATERMELON ICE", "stock": 2}, {"sabor": "GRAPE TWIST", "stock": 2}, {"sabor": "TRIPLE BERRY", "stock": 4}, {"sabor": "STRAWBERRY KIWI", "stock": 0}, {"sabor": "BLACK MINT", "stock": 4}, {"sabor": "BLUE RAZZ ICE", "stock": 1}], "costoUSD": 7.75}, "IGNITE V300": {"marca": "Ignite", "precio_venta": 31000, "ganancia_neta": 11760, "comision_aldana": 3528, "sabores": [{"sabor": "BLUEBERRY STRAWBERRY COCONUT", "stock": 1}, {"sabor": "STRAWBERRY KIWI", "stock": 0}, {"sabor": "DRAGON FRUIT WATERMELON", "stock": 0}, {"sabor": "PINEAPPLE MANGO", "stock": 0}], "costoUSD": 10}, "ELFBAR TE 30K": {"marca": "Elfbar / EBCreate", "precio_venta": 28000, "ganancia_neta": 12460, "comision_aldana": 3738, "sabores": [{"sabor": "Watermelon Ice", "stock": 0}, {"sabor": "Strawberry Ice", "stock": 6}, {"sabor": "Bubaloo Grape", "stock": 3}, {"sabor": "Dragon Strawnana", "stock": 5}, {"sabor": "Miami Mint", "stock": 3}, {"sabor": "Strawmelon Peach", "stock": 3}, {"sabor": "Sour Lush Gumi", "stock": 1}, {"sabor": "Green Apple Ice", "stock": 4}], "costoUSD": 8.7}, "MASKING HIGH PRO 1K": {"marca": "Masking", "precio_venta": 6000, "ganancia_neta": 3780, "comision_aldana": 1134, "sabores": [{"sabor": "Peppermint", "stock": 3}, {"sabor": "Banana Ice", "stock": 20}, {"sabor": "Strawlychee", "stock": 20}, {"sabor": "Guava Ice", "stock": 18}], "costoUSD": 0.8}, "MASKING ICEX 40K": {"marca": "Masking", "precio_venta": 26000, "ganancia_neta": 10000, "comision_aldana": 3000, "sabores": [{"sabor": "Grape Storm", "stock": 0}], "costoUSD": 8}, "DELTA KING BLAZE 5,5G": {"marca": "THC / Cannabis", "precio_venta": 75000, "ganancia_neta": 16000, "comision_aldana": 4800, "sabores": [{"sabor": "ZKITTLEZ", "stock": 1}, {"sabor": "OG KUSH", "stock": 0}, {"sabor": "GUSHERS RUNTZ", "stock": 1}], "costoUSD": 33}, "AIRPODS PRO GEN 2": {"marca": "Otros", "precio_venta": 21000, "ganancia_neta": 10000, "comision_aldana": 3000, "sabores": [{"sabor": "Único", "stock": 3}], "costoUSD": 6.35}, "TORCH 6G": {"marca": "THC / Cannabis", "precio_venta": 85000, "ganancia_neta": 4850, "comision_aldana": 4850, "sabores": [{"sabor": "CRAZY MELON", "stock": 2}, {"sabor": "CHERRY BOMB", "stock": 2}, {"sabor": "GUAVA GELATO", "stock": 2}, {"sabor": "BLUEBERRY COOKIES", "stock": 1}, {"sabor": "SOUR APPLE DIESEL", "stock": 1}], "costoUSD": 33}, "ELFBAR DUKE 35K": {"marca": "Elfbar / EBCreate", "precio_venta": 29000, "ganancia_neta": 0, "comision_aldana": 3510, "costoUSD": 8.7, "sabores": []}};
+const STOCK_FLAT = [{"id": 1, "nombre": "ELFBAR ICE KING 40K - Watermelon Ice", "modelo": "ELFBAR ICE KING 40K", "sabor": "Watermelon Ice", "marca": "Elfbar / EBCreate", "stock": 3, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 2, "nombre": "ELFBAR ICE KING 40K - Strawberry Ice", "modelo": "ELFBAR ICE KING 40K", "sabor": "Strawberry Ice", "marca": "Elfbar / EBCreate", "stock": 6, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 3, "nombre": "ELFBAR ICE KING 40K - Blue Razz Ice", "modelo": "ELFBAR ICE KING 40K", "sabor": "Blue Razz Ice", "marca": "Elfbar / EBCreate", "stock": 6, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 4, "nombre": "ELFBAR ICE KING 40K - Scary Berry", "modelo": "ELFBAR ICE KING 40K", "sabor": "Scary Berry", "marca": "Elfbar / EBCreate", "stock": 0, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 5, "nombre": "ELFBAR ICE KING 40K - Dragon Strawnana", "modelo": "ELFBAR ICE KING 40K", "sabor": "Dragon Strawnana", "marca": "Elfbar / EBCreate", "stock": 6, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 6, "nombre": "ELFBAR ICE KING 40K - Grape Ice", "modelo": "ELFBAR ICE KING 40K", "sabor": "Grape Ice", "marca": "Elfbar / EBCreate", "stock": 2, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 7, "nombre": "ELFBAR ICE KING 40K - Mango Magic", "modelo": "ELFBAR ICE KING 40K", "sabor": "Mango Magic", "marca": "Elfbar / EBCreate", "stock": 7, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 8, "nombre": "ELFBAR ICE KING 40K - Double Apple Ice", "modelo": "ELFBAR ICE KING 40K", "sabor": "Double Apple Ice", "marca": "Elfbar / EBCreate", "stock": 7, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 9, "nombre": "ELFBAR ICE KING 40K - Peach+", "modelo": "ELFBAR ICE KING 40K", "sabor": "Peach+", "marca": "Elfbar / EBCreate", "stock": 0, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 10, "nombre": "ELFBAR ICE KING 40K - Sour Apple Ice", "modelo": "ELFBAR ICE KING 40K", "sabor": "Sour Apple Ice", "marca": "Elfbar / EBCreate", "stock": 1, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 11, "nombre": "ELFBAR ICE KING 40K - Strawberry Watermelon", "modelo": "ELFBAR ICE KING 40K", "sabor": "Strawberry Watermelon", "marca": "Elfbar / EBCreate", "stock": 12, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 12, "nombre": "ELFBAR ICE KING 40K - Miami Mint", "modelo": "ELFBAR ICE KING 40K", "sabor": "Miami Mint", "marca": "Elfbar / EBCreate", "stock": 4, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 13, "nombre": "ELFBAR ICE KING 40K - Neon Twist", "modelo": "ELFBAR ICE KING 40K", "sabor": "Neon Twist", "marca": "Elfbar / EBCreate", "stock": 2, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 14, "nombre": "ELFBAR ICE KING 40K - Cherry Strazz", "modelo": "ELFBAR ICE KING 40K", "sabor": "Cherry Strazz", "marca": "Elfbar / EBCreate", "stock": 6, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 15, "nombre": "ELFBAR ICE KING 40K - Cherry Fuse", "modelo": "ELFBAR ICE KING 40K", "sabor": "Cherry Fuse", "marca": "Elfbar / EBCreate", "stock": 2, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 16, "nombre": "ELFBAR ICE KING 40K - Green Apple Slush", "modelo": "ELFBAR ICE KING 40K", "sabor": "Green Apple Slush", "marca": "Elfbar / EBCreate", "stock": 4, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 17, "nombre": "ELFBAR ICE KING 40K - Tigers Blood", "modelo": "ELFBAR ICE KING 40K", "sabor": "Tigers Blood", "marca": "Elfbar / EBCreate", "stock": 2, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 9.5}, {"id": 18, "nombre": "ELFBAR BC 15K - Bubbaloo Grape", "modelo": "ELFBAR BC 15K", "sabor": "Bubbaloo Grape", "marca": "Elfbar / EBCreate", "stock": 9, "costo": 0, "precio": 20000, "ganancia_neta": 10084, "comision_aldana": 3025, "min": 3, "costoUSD": 6}, {"id": 19, "nombre": "ELFBAR BC 15K - Blueberry Ice", "modelo": "ELFBAR BC 15K", "sabor": "Blueberry Ice", "marca": "Elfbar / EBCreate", "stock": 5, "costo": 0, "precio": 20000, "ganancia_neta": 10084, "comision_aldana": 3025, "min": 3, "costoUSD": 6}, {"id": 20, "nombre": "ELFBAR BC 15K - Green Aple Ice", "modelo": "ELFBAR BC 15K", "sabor": "Green Aple Ice", "marca": "Elfbar / EBCreate", "stock": 5, "costo": 0, "precio": 20000, "ganancia_neta": 10084, "comision_aldana": 3025, "min": 3, "costoUSD": 6}, {"id": 21, "nombre": "ELFBAR BC 15K - Tropical Lemonade", "modelo": "ELFBAR BC 15K", "sabor": "Tropical Lemonade", "marca": "Elfbar / EBCreate", "stock": 3, "costo": 0, "precio": 20000, "ganancia_neta": 10084, "comision_aldana": 3025, "min": 3, "costoUSD": 6}, {"id": 22, "nombre": "ELFBAR BC 15K - Kiwi Watermelon Apple", "modelo": "ELFBAR BC 15K", "sabor": "Kiwi Watermelon Apple", "marca": "Elfbar / EBCreate", "stock": 4, "costo": 0, "precio": 20000, "ganancia_neta": 10084, "comision_aldana": 3025, "min": 3, "costoUSD": 6}, {"id": 23, "nombre": "ELFBAR BC 15K - Blue Razz Ice", "modelo": "ELFBAR BC 15K", "sabor": "Blue Razz Ice", "marca": "Elfbar / EBCreate", "stock": 4, "costo": 0, "precio": 20000, "ganancia_neta": 10084, "comision_aldana": 3025, "min": 3, "costoUSD": 6}, {"id": 24, "nombre": "ELFBAR BC 15K - Mango Magic", "modelo": "ELFBAR BC 15K", "sabor": "Mango Magic", "marca": "Elfbar / EBCreate", "stock": 5, "costo": 0, "precio": 20000, "ganancia_neta": 10084, "comision_aldana": 3025, "min": 3, "costoUSD": 6}, {"id": 25, "nombre": "ELFBAR BC 15K - Icy Mint", "modelo": "ELFBAR BC 15K", "sabor": "Icy Mint", "marca": "Elfbar / EBCreate", "stock": 5, "costo": 0, "precio": 20000, "ganancia_neta": 10084, "comision_aldana": 3025, "min": 3, "costoUSD": 6}, {"id": 26, "nombre": "IGNITE V400 SWEET - Blue Razz Ice", "modelo": "IGNITE V400 SWEET", "sabor": "Blue Razz Ice", "marca": "Ignite", "stock": 0, "costo": 0, "precio": 33000, "ganancia_neta": 12760, "comision_aldana": 3828, "min": 3, "costoUSD": 9.85}, {"id": 27, "nombre": "IGNITE V400 SWEET - Watermelon Ice", "modelo": "IGNITE V400 SWEET", "sabor": "Watermelon Ice", "marca": "Ignite", "stock": 0, "costo": 0, "precio": 33000, "ganancia_neta": 12760, "comision_aldana": 3828, "min": 3, "costoUSD": 9.85}, {"id": 28, "nombre": "IGNITE V400 SWEET - Strawberry Banana", "modelo": "IGNITE V400 SWEET", "sabor": "Strawberry Banana", "marca": "Ignite", "stock": 0, "costo": 0, "precio": 33000, "ganancia_neta": 12760, "comision_aldana": 3828, "min": 3, "costoUSD": 9.85}, {"id": 29, "nombre": "IGNITE V400 SWEET - Banana Cherry", "modelo": "IGNITE V400 SWEET", "sabor": "Banana Cherry", "marca": "Ignite", "stock": 1, "costo": 0, "precio": 33000, "ganancia_neta": 12760, "comision_aldana": 3828, "min": 3, "costoUSD": 9.85}, {"id": 30, "nombre": "IGNITE V400 SWEET - Grape Ice", "modelo": "IGNITE V400 SWEET", "sabor": "Grape Ice", "marca": "Ignite", "stock": 3, "costo": 0, "precio": 33000, "ganancia_neta": 12760, "comision_aldana": 3828, "min": 3, "costoUSD": 9.85}, {"id": 31, "nombre": "IGNITE V400 SWEET - Blueberry Ice", "modelo": "IGNITE V400 SWEET", "sabor": "Blueberry Ice", "marca": "Ignite", "stock": 0, "costo": 0, "precio": 33000, "ganancia_neta": 12760, "comision_aldana": 3828, "min": 3, "costoUSD": 9.85}, {"id": 32, "nombre": "IGNITE V400 SWEET - Strawberry Watermelon", "modelo": "IGNITE V400 SWEET", "sabor": "Strawberry Watermelon", "marca": "Ignite", "stock": 4, "costo": 0, "precio": 33000, "ganancia_neta": 12760, "comision_aldana": 3828, "min": 3, "costoUSD": 9.85}, {"id": 33, "nombre": "IGNITE V400 SWEET - Cool Menthol", "modelo": "IGNITE V400 SWEET", "sabor": "Cool Menthol", "marca": "Ignite", "stock": 4, "costo": 0, "precio": 33000, "ganancia_neta": 12760, "comision_aldana": 3828, "min": 3, "costoUSD": 9.85}, {"id": 34, "nombre": "SALES MASKING 30ML - Kiwi Watermelon", "modelo": "SALES MASKING 30ML", "sabor": "Kiwi Watermelon", "marca": "Masking", "stock": 1, "costo": 0, "precio": 16000, "ganancia_neta": 5500, "comision_aldana": 1650, "min": 3, "costoUSD": 5.8}, {"id": 35, "nombre": "SALES MASKING 30ML - Strawberry Watermelon", "modelo": "SALES MASKING 30ML", "sabor": "Strawberry Watermelon", "marca": "Masking", "stock": 0, "costo": 0, "precio": 16000, "ganancia_neta": 5500, "comision_aldana": 1650, "min": 3, "costoUSD": 5.8}, {"id": 36, "nombre": "SALES MASKING 30ML - Strawberry Kiwi Watermelon", "modelo": "SALES MASKING 30ML", "sabor": "Strawberry Kiwi Watermelon", "marca": "Masking", "stock": 1, "costo": 0, "precio": 16000, "ganancia_neta": 5500, "comision_aldana": 1650, "min": 3, "costoUSD": 5.8}, {"id": 37, "nombre": "SALES MASKING 30ML - Grape Paradise", "modelo": "SALES MASKING 30ML", "sabor": "Grape Paradise", "marca": "Masking", "stock": 2, "costo": 0, "precio": 16000, "ganancia_neta": 5500, "comision_aldana": 1650, "min": 3, "costoUSD": 5.8}, {"id": 38, "nombre": "SALES MASKING 30ML - Grape Apple Paradice", "modelo": "SALES MASKING 30ML", "sabor": "Grape Apple Paradice", "marca": "Masking", "stock": 2, "costo": 0, "precio": 16000, "ganancia_neta": 5500, "comision_aldana": 1650, "min": 3, "costoUSD": 5.8}, {"id": 39, "nombre": "SALES MASKING 30ML - Mango Ice", "modelo": "SALES MASKING 30ML", "sabor": "Mango Ice", "marca": "Masking", "stock": 1, "costo": 0, "precio": 16000, "ganancia_neta": 5500, "comision_aldana": 1650, "min": 3, "costoUSD": 5.8}, {"id": 40, "nombre": "OXVA SLIM PRO KIT - Único", "modelo": "OXVA SLIM PRO KIT", "sabor": "Único", "marca": "Otros", "stock": 1, "costo": 0, "precio": 60000, "ganancia_neta": 19900, "comision_aldana": 5970, "min": 3, "costoUSD": 16}, {"id": 41, "nombre": "LOST MARY MIXER 30K - WATERMELON ICE", "modelo": "LOST MARY MIXER 30K", "sabor": "WATERMELON ICE", "marca": "Lost Mary", "stock": 0, "costo": 0, "precio": 26000, "ganancia_neta": 10460, "comision_aldana": 3138, "min": 3, "costoUSD": 8.5}, {"id": 42, "nombre": "LOST MARY MIXER 30K - MIX MINT", "modelo": "LOST MARY MIXER 30K", "sabor": "MIX MINT", "marca": "Lost Mary", "stock": 0, "costo": 0, "precio": 26000, "ganancia_neta": 10460, "comision_aldana": 3138, "min": 3, "costoUSD": 8.5}, {"id": 43, "nombre": "LOST MARY MIXER 30K - APPLE GRAPE", "modelo": "LOST MARY MIXER 30K", "sabor": "APPLE GRAPE", "marca": "Lost Mary", "stock": 0, "costo": 0, "precio": 26000, "ganancia_neta": 10460, "comision_aldana": 3138, "min": 3, "costoUSD": 8.5}, {"id": 44, "nombre": "IGNITE V150 PRO - CRANBERRY LEMONADE", "modelo": "IGNITE V150 PRO", "sabor": "CRANBERRY LEMONADE", "marca": "Ignite", "stock": 2, "costo": 0, "precio": 21000, "ganancia_neta": 6644, "comision_aldana": 1993, "min": 3, "costoUSD": 7.7}, {"id": 45, "nombre": "IGNITE V150 PRO - WATERMELON MIX", "modelo": "IGNITE V150 PRO", "sabor": "WATERMELON MIX", "marca": "Ignite", "stock": 0, "costo": 0, "precio": 21000, "ganancia_neta": 6644, "comision_aldana": 1993, "min": 3, "costoUSD": 7.7}, {"id": 46, "nombre": "IGNITE V150 PRO - BLUEBERRY ICE", "modelo": "IGNITE V150 PRO", "sabor": "BLUEBERRY ICE", "marca": "Ignite", "stock": 2, "costo": 0, "precio": 21000, "ganancia_neta": 6644, "comision_aldana": 1993, "min": 3, "costoUSD": 7.7}, {"id": 47, "nombre": "IGNITE V150 PRO - LEMON ICE", "modelo": "IGNITE V150 PRO", "sabor": "LEMON ICE", "marca": "Ignite", "stock": 3, "costo": 0, "precio": 21000, "ganancia_neta": 6644, "comision_aldana": 1993, "min": 3, "costoUSD": 7.7}, {"id": 48, "nombre": "IGNITE V150 PRO - SOUR RASPBERRY", "modelo": "IGNITE V150 PRO", "sabor": "SOUR RASPBERRY", "marca": "Ignite", "stock": 4, "costo": 0, "precio": 21000, "ganancia_neta": 6644, "comision_aldana": 1993, "min": 3, "costoUSD": 7.7}, {"id": 49, "nombre": "EBCREATE BC PRO 40K - PINK LEMONADE", "modelo": "EBCREATE BC PRO 40K", "sabor": "PINK LEMONADE", "marca": "Elfbar / EBCreate", "stock": 0, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 7.75}, {"id": 50, "nombre": "EBCREATE BC PRO 40K - WATERMELON ICE", "modelo": "EBCREATE BC PRO 40K", "sabor": "WATERMELON ICE", "marca": "Elfbar / EBCreate", "stock": 2, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 7.75}, {"id": 51, "nombre": "EBCREATE BC PRO 40K - GRAPE TWIST", "modelo": "EBCREATE BC PRO 40K", "sabor": "GRAPE TWIST", "marca": "Elfbar / EBCreate", "stock": 2, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 7.75}, {"id": 52, "nombre": "EBCREATE BC PRO 40K - TRIPLE BERRY", "modelo": "EBCREATE BC PRO 40K", "sabor": "TRIPLE BERRY", "marca": "Elfbar / EBCreate", "stock": 4, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 7.75}, {"id": 53, "nombre": "EBCREATE BC PRO 40K - STRAWBERRY KIWI", "modelo": "EBCREATE BC PRO 40K", "sabor": "STRAWBERRY KIWI", "marca": "Elfbar / EBCreate", "stock": 0, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 7.75}, {"id": 54, "nombre": "EBCREATE BC PRO 40K - BLACK MINT", "modelo": "EBCREATE BC PRO 40K", "sabor": "BLACK MINT", "marca": "Elfbar / EBCreate", "stock": 4, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 7.75}, {"id": 55, "nombre": "EBCREATE BC PRO 40K - BLUE RAZZ ICE", "modelo": "EBCREATE BC PRO 40K", "sabor": "BLUE RAZZ ICE", "marca": "Elfbar / EBCreate", "stock": 1, "costo": 0, "precio": 29000, "ganancia_neta": 11699, "comision_aldana": 3510, "min": 3, "costoUSD": 7.75}, {"id": 56, "nombre": "IGNITE V300 - BLUEBERRY STRAWBERRY COCONUT", "modelo": "IGNITE V300", "sabor": "BLUEBERRY STRAWBERRY COCONUT", "marca": "Ignite", "stock": 1, "costo": 0, "precio": 31000, "ganancia_neta": 11760, "comision_aldana": 3528, "min": 3, "costoUSD": 10}, {"id": 57, "nombre": "IGNITE V300 - STRAWBERRY KIWI", "modelo": "IGNITE V300", "sabor": "STRAWBERRY KIWI", "marca": "Ignite", "stock": 0, "costo": 0, "precio": 31000, "ganancia_neta": 11760, "comision_aldana": 3528, "min": 3, "costoUSD": 10}, {"id": 58, "nombre": "IGNITE V300 - DRAGON FRUIT WATERMELON", "modelo": "IGNITE V300", "sabor": "DRAGON FRUIT WATERMELON", "marca": "Ignite", "stock": 0, "costo": 0, "precio": 31000, "ganancia_neta": 11760, "comision_aldana": 3528, "min": 3, "costoUSD": 10}, {"id": 59, "nombre": "IGNITE V300 - PINEAPPLE MANGO", "modelo": "IGNITE V300", "sabor": "PINEAPPLE MANGO", "marca": "Ignite", "stock": 0, "costo": 0, "precio": 31000, "ganancia_neta": 11760, "comision_aldana": 3528, "min": 3, "costoUSD": 10}, {"id": 60, "nombre": "ELFBAR TE 30K - Watermelon Ice", "modelo": "ELFBAR TE 30K", "sabor": "Watermelon Ice", "marca": "Elfbar / EBCreate", "stock": 0, "costo": 0, "precio": 28000, "ganancia_neta": 12460, "comision_aldana": 3738, "min": 3, "costoUSD": 8.7}, {"id": 61, "nombre": "ELFBAR TE 30K - Strawberry Ice", "modelo": "ELFBAR TE 30K", "sabor": "Strawberry Ice", "marca": "Elfbar / EBCreate", "stock": 6, "costo": 0, "precio": 28000, "ganancia_neta": 12460, "comision_aldana": 3738, "min": 3, "costoUSD": 8.7}, {"id": 62, "nombre": "ELFBAR TE 30K - Bubaloo Grape", "modelo": "ELFBAR TE 30K", "sabor": "Bubaloo Grape", "marca": "Elfbar / EBCreate", "stock": 3, "costo": 0, "precio": 28000, "ganancia_neta": 12460, "comision_aldana": 3738, "min": 3, "costoUSD": 8.7}, {"id": 63, "nombre": "ELFBAR TE 30K - Dragon Strawnana", "modelo": "ELFBAR TE 30K", "sabor": "Dragon Strawnana", "marca": "Elfbar / EBCreate", "stock": 5, "costo": 0, "precio": 28000, "ganancia_neta": 12460, "comision_aldana": 3738, "min": 3, "costoUSD": 8.7}, {"id": 64, "nombre": "ELFBAR TE 30K - Miami Mint", "modelo": "ELFBAR TE 30K", "sabor": "Miami Mint", "marca": "Elfbar / EBCreate", "stock": 3, "costo": 0, "precio": 28000, "ganancia_neta": 12460, "comision_aldana": 3738, "min": 3, "costoUSD": 8.7}, {"id": 65, "nombre": "ELFBAR TE 30K - Strawmelon Peach", "modelo": "ELFBAR TE 30K", "sabor": "Strawmelon Peach", "marca": "Elfbar / EBCreate", "stock": 3, "costo": 0, "precio": 28000, "ganancia_neta": 12460, "comision_aldana": 3738, "min": 3, "costoUSD": 8.7}, {"id": 66, "nombre": "ELFBAR TE 30K - Sour Lush Gumi", "modelo": "ELFBAR TE 30K", "sabor": "Sour Lush Gumi", "marca": "Elfbar / EBCreate", "stock": 1, "costo": 0, "precio": 28000, "ganancia_neta": 12460, "comision_aldana": 3738, "min": 3, "costoUSD": 8.7}, {"id": 67, "nombre": "ELFBAR TE 30K - Green Apple Ice", "modelo": "ELFBAR TE 30K", "sabor": "Green Apple Ice", "marca": "Elfbar / EBCreate", "stock": 4, "costo": 0, "precio": 28000, "ganancia_neta": 12460, "comision_aldana": 3738, "min": 3, "costoUSD": 8.7}, {"id": 68, "nombre": "MASKING HIGH PRO 1K - Peppermint", "modelo": "MASKING HIGH PRO 1K", "sabor": "Peppermint", "marca": "Masking", "stock": 3, "costo": 0, "precio": 6000, "ganancia_neta": 3780, "comision_aldana": 1134, "min": 3, "costoUSD": 0.8}, {"id": 69, "nombre": "MASKING HIGH PRO 1K - Banana Ice", "modelo": "MASKING HIGH PRO 1K", "sabor": "Banana Ice", "marca": "Masking", "stock": 20, "costo": 0, "precio": 6000, "ganancia_neta": 3780, "comision_aldana": 1134, "min": 3, "costoUSD": 0.8}, {"id": 70, "nombre": "MASKING HIGH PRO 1K - Strawlychee", "modelo": "MASKING HIGH PRO 1K", "sabor": "Strawlychee", "marca": "Masking", "stock": 20, "costo": 0, "precio": 6000, "ganancia_neta": 3780, "comision_aldana": 1134, "min": 3, "costoUSD": 0.8}, {"id": 71, "nombre": "MASKING HIGH PRO 1K - Guava Ice", "modelo": "MASKING HIGH PRO 1K", "sabor": "Guava Ice", "marca": "Masking", "stock": 18, "costo": 0, "precio": 6000, "ganancia_neta": 3780, "comision_aldana": 1134, "min": 3, "costoUSD": 0.8}, {"id": 72, "nombre": "MASKING ICEX 40K - Grape Storm", "modelo": "MASKING ICEX 40K", "sabor": "Grape Storm", "marca": "Masking", "stock": 0, "costo": 0, "precio": 26000, "ganancia_neta": 10000, "comision_aldana": 3000, "min": 3, "costoUSD": 8}, {"id": 73, "nombre": "DELTA KING BLAZE 5,5G - ZKITTLEZ", "modelo": "DELTA KING BLAZE 5,5G", "sabor": "ZKITTLEZ", "marca": "THC / Cannabis", "stock": 1, "costo": 0, "precio": 75000, "ganancia_neta": 16000, "comision_aldana": 4800, "min": 3, "costoUSD": 33}, {"id": 74, "nombre": "DELTA KING BLAZE 5,5G - OG KUSH", "modelo": "DELTA KING BLAZE 5,5G", "sabor": "OG KUSH", "marca": "THC / Cannabis", "stock": 0, "costo": 0, "precio": 75000, "ganancia_neta": 16000, "comision_aldana": 4800, "min": 3, "costoUSD": 33}, {"id": 75, "nombre": "DELTA KING BLAZE 5,5G - GUSHERS RUNTZ", "modelo": "DELTA KING BLAZE 5,5G", "sabor": "GUSHERS RUNTZ", "marca": "THC / Cannabis", "stock": 1, "costo": 0, "precio": 75000, "ganancia_neta": 16000, "comision_aldana": 4800, "min": 3, "costoUSD": 33}, {"id": 76, "nombre": "AIRPODS PRO GEN 2 - Único", "modelo": "AIRPODS PRO GEN 2", "sabor": "Único", "marca": "Otros", "stock": 3, "costo": 0, "precio": 21000, "ganancia_neta": 10000, "comision_aldana": 3000, "min": 3, "costoUSD": 6.35}, {"id": 77, "nombre": "TORCH 6G - CRAZY MELON", "modelo": "TORCH 6G", "sabor": "CRAZY MELON", "marca": "THC / Cannabis", "stock": 2, "costo": 0, "precio": 85000, "ganancia_neta": 4850, "comision_aldana": 4850, "min": 3, "costoUSD": 33}, {"id": 78, "nombre": "TORCH 6G - CHERRY BOMB", "modelo": "TORCH 6G", "sabor": "CHERRY BOMB", "marca": "THC / Cannabis", "stock": 2, "costo": 0, "precio": 85000, "ganancia_neta": 4850, "comision_aldana": 4850, "min": 3, "costoUSD": 33}, {"id": 79, "nombre": "TORCH 6G - GUAVA GELATO", "modelo": "TORCH 6G", "sabor": "GUAVA GELATO", "marca": "THC / Cannabis", "stock": 2, "costo": 0, "precio": 85000, "ganancia_neta": 4850, "comision_aldana": 4850, "min": 3, "costoUSD": 33}, {"id": 80, "nombre": "TORCH 6G - BLUEBERRY COOKIES", "modelo": "TORCH 6G", "sabor": "BLUEBERRY COOKIES", "marca": "THC / Cannabis", "stock": 1, "costo": 0, "precio": 85000, "ganancia_neta": 4850, "comision_aldana": 4850, "min": 3, "costoUSD": 33}, {"id": 81, "nombre": "TORCH 6G - SOUR APPLE DIESEL", "modelo": "TORCH 6G", "sabor": "SOUR APPLE DIESEL", "marca": "THC / Cannabis", "stock": 1, "costo": 0, "precio": 85000, "ganancia_neta": 4850, "comision_aldana": 4850, "min": 3, "costoUSD": 33}];
+
+let db = {ventas:[],gastos:[],stock:[],compras:[],historialCostos:[],cierres:[],nv:1,ng:1,ns:1,nc:1,dolar:1320};
+
+const tieneElectron = typeof window.electronAPI !== 'undefined';
+
+// ── SUPABASE — base de datos central ──
+// Esto permite que Mercedes y Aldana, desde dispositivos distintos, vean
+// los mismos datos en tiempo real. Se guarda local como respaldo instantáneo
+// (por si se corta internet un momento) y se sincroniza con Supabase en paralelo.
+const SUPABASE_URL = 'https://oogtavkeochxvqkrbsbr.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9vZ3Rhdmtlb2NoeHZxa3Jic2JyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5NjE0MzksImV4cCI6MjA5NzUzNzQzOX0.qk69ccHHteZnucKa5LQpssEqTPolyKFJd7yRB746KKY';
+const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let _guardando = false;       // evita escrituras superpuestas
+let _ultimoGuardadoOk = true; // estado de la última escritura (para el indicador visual)
+let _ignorarProximoRealtime = false; // evita que mi propio guardado dispare un re-render innecesario
+let _realtimeChannel = null;
+
+function actualizarIndicadorSync(estado){
+  // estado: 'ok' | 'guardando' | 'error' | 'offline'
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-txt');
+  const wrap = document.getElementById('sync-indicator');
+  if(!dot||!txt)return;
+  const map = {
+    ok:      {color:'var(--green)', text:'Sincronizado'},
+    guardando:{color:'var(--amber)', text:'Guardando...'},
+    error:   {color:'var(--red)', text:'Sin conexión — guardado solo en este dispositivo'},
+    offline: {color:'var(--red)', text:'Sin conexión — guardado solo en este dispositivo'},
+  };
+  const m = map[estado]||map.ok;
+  dot.style.background = m.color;
+  txt.textContent = m.text;
+  if(wrap){
+    wrap.classList.toggle('alerta', estado==='error' || estado==='offline');
+  }
+}
+
+function save(){
+  // 1) Respaldo local instantáneo, nunca falla por la red
+  if(tieneElectron){
+    window.electronAPI.guardarDatos(db);
+  }else{
+    localStorage.setItem('vapesraf_v3',JSON.stringify(db));
+  }
+  // 2) Sincronización con Supabase (en paralelo, no bloquea la UI)
+  guardarEnSupabase();
+}
+
+async function guardarEnSupabase(){
+  if(_guardando){
+    // Si ya hay un guardado en curso, este nuevo se reintenta solo
+    // (la próxima llamada a save() va a volver a entrar acá)
+    clearTimeout(window._saveRetryTimeout);
+    window._saveRetryTimeout = setTimeout(guardarEnSupabase, 400);
+    return;
+  }
+  _guardando = true;
+  actualizarIndicadorSync('guardando');
+  try{
+    _ignorarProximoRealtime = true;
+    const { error } = await supa
+      .from('negocio_estado')
+      .update({
+        data: db,
+        actualizado_en: new Date().toISOString(),
+        actualizado_por: (window.usuarioActual && window.usuarioActual.nombre) || 'desconocido'
+      })
+      .eq('id','main');
+    if(error) throw error;
+    _ultimoGuardadoOk = true;
+    actualizarIndicadorSync('ok');
+  }catch(e){
+    console.error('Error guardando en Supabase:', e);
+    _ultimoGuardadoOk = false;
+    actualizarIndicadorSync('error');
+  }finally{
+    _guardando = false;
+  }
+}
+
+async function load(){
+  let d=null;
+  if(tieneElectron){
+    d=await window.electronAPI.cargarDatos();
+  }else{
+    // Intentamos traer el estado central de Supabase primero
+    try{
+      const { data, error } = await supa
+        .from('negocio_estado')
+        .select('data')
+        .eq('id','main')
+        .single();
+      if(error) throw error;
+      if(data && data.data && Object.keys(data.data).length){
+        d = data.data;
+        localStorage.setItem('vapesraf_v3', JSON.stringify(d)); // refrescamos el respaldo local
+        actualizarIndicadorSync('ok');
+      }
+    }catch(e){
+      console.error('No se pudo conectar a Supabase, usando respaldo local:', e);
+      actualizarIndicadorSync('error');
+      const raw=localStorage.getItem('vapesraf_v3');
+      d=raw?JSON.parse(raw):null;
+    }
+  }
+  if(d){db=d;}
+  else{seedStock();}
+  // Migración: completar campos nuevos si vienen de una versión anterior guardada
+  if(!db.compras)db.compras=[];
+  if(!db.historialCostos)db.historialCostos=[];
+  if(!db.cierres)db.cierres=[];
+  if(!db.nc)db.nc=1;
+  if(!db.wooConfig)db.wooConfig=null;
+  if(!db.wooProductos)db.wooProductos=[];
+  if(db.stock)db.stock.forEach(p=>{
+    if(p.costo===undefined)p.costo=0;
+    if(p.costoUSD===undefined||p.costoUSD===0){
+      // Si el producto guardado no tiene costoUSD, lo tomamos del catálogo actual (MODELOS) por nombre de modelo
+      const refCatalogo=MODELOS[p.modelo];
+      if(refCatalogo&&refCatalogo.costoUSD){
+        p.costoUSD=refCatalogo.costoUSD;
+      }else if(p.costoUSD===undefined){
+        p.costoUSD=0;
+      }
+    }
+    // Si el modelo está en nuestro mapeo confiable, siempre usamos esa categoría
+    // (corrige clasificaciones viejas mal hechas). Si no está mapeado (producto
+    // nuevo cargado a mano), respetamos la categoría que ya tenía guardada.
+    if(CATEGORIA_POR_MODELO[p.modelo]){
+      p.categoria=CATEGORIA_POR_MODELO[p.modelo];
+    }else if(!p.categoria){
+      p.categoria=categoriaDeMarca(p.marca,p.modelo);
+    }
+  });
+  document.getElementById('tipo-cambio').value=db.dolar||1320;
+  if(!tieneElectron) iniciarRealtimeSync();
+}
+
+// ── REALTIME — cuando Aldana (u otro dispositivo) guarda algo, nos enteramos solos ──
+function iniciarRealtimeSync(){
+  if(_realtimeChannel) return; // ya está corriendo
+  _realtimeChannel = supa
+    .channel('negocio_estado_cambios')
+    .on('postgres_changes',
+      { event:'UPDATE', schema:'public', table:'negocio_estado', filter:'id=eq.main' },
+      (payload)=>{
+        if(_ignorarProximoRealtime){
+          // Este cambio lo disparamos nosotros mismos guardando; lo ignoramos
+          // para no re-renderizar de más, y dejamos pasar la próxima notificación real.
+          _ignorarProximoRealtime = false;
+          return;
+        }
+        if(payload.new && payload.new.data){
+          db = payload.new.data;
+          localStorage.setItem('vapesraf_v3', JSON.stringify(db));
+          actualizarIndicadorSync('ok');
+          toast('Datos actualizados desde otro dispositivo');
+          // Re-renderizamos la sección visible para reflejar el cambio al instante
+          const seccionActiva = document.querySelector('.section.active');
+          if(seccionActiva){
+            const id = seccionActiva.id;
+            const btnActivo = document.querySelector('.nav-btn.active');
+            if(btnActivo) go(id, btnActivo);
+          }
+        }
+      }
+    )
+    .subscribe((status)=>{
+      if(status === 'SUBSCRIBED'){
+        actualizarIndicadorSync(_ultimoGuardadoOk ? 'ok' : 'error');
+      }
+    });
+
+  // Si se pierde la conexión a internet, avisamos
+  window.addEventListener('offline', ()=>actualizarIndicadorSync('offline'));
+  window.addEventListener('online', ()=>actualizarIndicadorSync('ok'));
+}
+// Mapeo explícito de categoría por modelo (confirmado con Tomi).
+// Es la fuente de verdad: evita errores de heurísticas por palabras clave.
+const CATEGORIA_POR_MODELO={
+  'ELFBAR ICE KING 40K':'Vapes descartables',
+  'ELFBAR BC 15K':'Vapes descartables',
+  'EBCREATE BC PRO 40K':'Vapes descartables',
+  'ELFBAR TE 30K':'Vapes descartables',
+  'ELFBAR DUKE 35K':'Vapes descartables',
+  'IGNITE V150 PRO':'Vapes descartables',
+  'IGNITE V300':'Vapes descartables',
+  'IGNITE V400 SWEET':'Vapes descartables',
+  'LOST MARY MIXER 30K':'Vapes descartables',
+  'MASKING HIGH PRO 1K':'Vapes descartables',
+  'MASKING ICEX 40K':'Vapes descartables',
+  'SALES MASKING 30ML':'Líquidos',
+  'OXVA SLIM PRO KIT':'Pods recargables',
+  'AIRPODS PRO GEN 2':'AirPods',
+  'DELTA KING BLAZE 5,5G':'THC / Cannabis',
+  'TORCH 6G':'THC / Cannabis',
+};
+
+function categoriaDeMarca(marca,modelo){
+  if(CATEGORIA_POR_MODELO[modelo])return CATEGORIA_POR_MODELO[modelo];
+  // Fallback para modelos nuevos no mapeados todavía (se le puede asignar categoría manual al crearlo)
+  modelo=(modelo||'').toUpperCase();
+  if(marca==='Otros'&&modelo.includes('AIRPOD'))return 'AirPods';
+  if(marca==='THC / Cannabis')return 'THC / Cannabis';
+  if(modelo.includes('SALES')||modelo.includes('30ML')||modelo.includes('LIQUID'))return 'Líquidos';
+  if(modelo.includes('KIT')||modelo.includes('POD'))return 'Pods recargables';
+  return 'Vapes descartables';
+}
+
+// ── RENTABILIDAD (fórmula real del negocio) ──
+// Costo en pesos = costo USD x dólar
+// Pasero = 10% del costo en pesos
+// Envío Paraguay = $250 fijo por unidad
+// Bolsita = $300 fijo por unidad
+// Ganancia bruta = precio venta - costo en pesos - pasero - envío - bolsita
+// Ganancia neta (la de Tomi) = ganancia bruta - comisión Aldana
+const ENVIO_PARAGUAY=250;
+const BOLSITA=300;
+const PASERO_PCT=0.10;
+
+function calcularRentabilidad(producto,precioVentaReal){
+  const dolar=db.dolar||1320;
+  const costoUSD=producto.costoUSD||0;
+  const costoPesos=costoUSD>0?costoUSD*dolar:(producto.costo||0);
+  const pasero=costoPesos*PASERO_PCT;
+  const precio=precioVentaReal!==undefined?precioVentaReal:(producto.precio||0);
+  const gananciaBruta=precio-costoPesos-pasero-ENVIO_PARAGUAY-BOLSITA;
+  const comisionAldana=producto.comision_aldana||0;
+  const gananciaNeta=gananciaBruta-comisionAldana;
+  return{
+    costoUSD,dolar,costoPesos,pasero,envio:ENVIO_PARAGUAY,bolsita:BOLSITA,
+    precio,gananciaBruta,comisionAldana,gananciaNeta
+  };
+}
+function seedStock(){
+  STOCK_FLAT.forEach(p=>{
+    db.stock.push({...p,categoria:categoriaDeMarca(p.marca,p.modelo)});
+  });
+  save();
+}
+function onDolarChange(){
+  db.dolar=parseFloat(document.getElementById('tipo-cambio').value)||1320;
+  save();
+}
+
+function hoy(){return new Date().toISOString().split('T')[0];}
+function mesHoy(){return new Date().toISOString().slice(0,7);}
+function fmtDate(d){if(!d)return'';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`;}
+function fmtM(n){return'$'+Math.round(n).toLocaleString('es-AR');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+function bMedio(m){const map={'Efectivo':'b-a','Transferencia':'b-g','Mercado Pago':'b-c'};return`<span class="b ${map[m]||'b-gr'}">${m}</span>`;}
+
+function toggleSidebar(){
+  document.querySelector('.sidebar').classList.toggle('open');
+  document.getElementById('sidebar-backdrop').classList.toggle('show');
+}
+function closeSidebarMobile(){
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sidebar-backdrop').classList.remove('show');
+}
+
+function go(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  const titles={dashboard:'Dashboard',ventas:'Ventas',gastos:'Gastos',inventario:'Inventario',aldana:'Comisiones — Aldana',caja:'Caja',compras:'Compras',reposicion:'Reposición inteligente',capital:'Capital invertido'};
+  document.getElementById('page-title').textContent=titles[id]||id;
+  closeSidebarMobile();
+  if(id==='dashboard')renderDashboard();
+  if(id==='aldana'){
+    document.getElementById('ald-fecha-dia').value=hoy();
+    renderAldanaDia();
+  }
+  if(id==='caja'){document.getElementById('caja-mes').value=mesHoy();renderCaja();renderCierres();}
+  if(id==='inventario')renderInventario();
+  if(id==='ventas')renderVentas();
+  if(id==='gastos')renderGastos();
+  if(id==='compras'){actualizarSelectProductoCompra();renderCompras();}
+  if(id==='reposicion')renderReposicion();
+  if(id==='capital')renderCapital();
+  if(id==='woocommerce')renderWooConfig();
+}
+
+function init(){
+  const h=hoy();
+  document.getElementById('v-fecha').value=h;
+  document.getElementById('g-fecha').value=h;
+  document.getElementById('c-fecha').value=h;
+  document.getElementById('ald-fecha-dia').value=h;
+  document.getElementById('caja-mes').value=mesHoy();
+  document.getElementById('mes-actual').textContent=new Date().toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+  actualizarSelectProducto();
+  actualizarSelectProductoCompra();
+  renderDashboard();
+  // POS listeners
+  document.getElementById('v-prod').addEventListener('change',onProdChange);
+  document.getElementById('v-cant').addEventListener('input',actualizarPreview);
+  document.getElementById('c-prod').addEventListener('change',actualizarPreviewCompra);
+  window.addEventListener('resize',()=>{
+    const grafTab=document.getElementById('ald-tab-grafico');
+    if(grafTab&&grafTab.style.display!=='none')renderAldanaGrafico();
+  });
+  mostrarRutaDatos();
+}
+
+async function mostrarRutaDatos(){
+  const foot=document.getElementById('sidebar-foot');
+  if(tieneElectron){
+    const ruta=await window.electronAPI.rutaDatos();
+    foot.innerHTML=`v2.0 · Rafaela, Santa Fe<br><span style="opacity:.7" title="${ruta}">💾 guardado local</span>`;
+    foot.title=`Tus datos se guardan en: ${ruta}`;
+  }else{
+    foot.innerHTML='v2.0 · Rafaela, Santa Fe<br><span style="opacity:.7">🌐 modo navegador</span>';
+  }
+}
+
+function actualizarSelectProducto(){
+  const sel=document.getElementById('v-prod');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Seleccioná un producto...</option>';
+  const sorted=[...db.stock].sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  sorted.forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p.id;
+    o.textContent=`${p.nombre}  [${p.stock} ud]`;
+    if(p.stock===0)o.style.color='var(--text3)';
+    sel.appendChild(o);
+  });
+  if(cur)sel.value=cur;
+}
+
+// Funciones nuevas del POS
+function onProdChange(){
+  const pid=document.getElementById('v-prod').value;
+  const info=document.getElementById('pos-prod-info');
+  if(!pid){info.style.display='none';document.getElementById('v-preview').style.display='none';return;}
+  const prod=db.stock.find(p=>p.id==pid);
+  if(!prod){info.style.display='none';return;}
+  // Setear precio automático
+  document.getElementById('v-precio').value=prod.precio||0;
+  // Mostrar info del producto
+  document.getElementById('pos-prod-nombre').textContent=prod.nombre;
+  const stockEl=document.getElementById('pos-prod-stock');
+  stockEl.textContent=`${prod.stock} en stock`;
+  stockEl.className='pos-stock-badge '+(prod.stock===0?'b b-r':(prod.stock<=3?'sw':'b b-g'));
+  document.getElementById('pos-prod-precio').textContent=fmtM(prod.precio);
+  info.style.display='flex';
+  actualizarPreview();
+}
+
+function cambiarCant(delta){
+  const inp=document.getElementById('v-cant');
+  const nuevo=Math.max(1,(parseInt(inp.value)||1)+delta);
+  inp.value=nuevo;
+  actualizarPreview();
+}
+
+function seleccionarMedio(medio){
+  document.getElementById('v-medio').value=medio;
+  document.getElementById('btn-ef').className='pos-medio-btn'+(medio==='Efectivo'?' selected':'');
+  document.getElementById('btn-tr').className='pos-medio-btn'+(medio==='Transferencia'?' selected-green':'');
+}
+
+function actualizarPreview(){
+  const pid=document.getElementById('v-prod').value;
+  const cant=parseInt(document.getElementById('v-cant').value)||1;
+  const precio=parseFloat(document.getElementById('v-precio').value)||0;
+  const prev=document.getElementById('v-preview');
+  if(!pid||!precio){prev.style.display='none';return;}
+  const prod=db.stock.find(p=>p.id==pid);
+  if(!prod){prev.style.display='none';return;}
+  const rent=calcularRentabilidad(prod,precio);
+  document.getElementById('prev-precio-unit').textContent=fmtM(precio);
+  document.getElementById('prev-gan').textContent=fmtM(rent.gananciaNeta*cant);
+  document.getElementById('prev-com').textContent=fmtM(rent.comisionAldana*cant);
+  document.getElementById('prev-total-cobrar').textContent=fmtM(precio*cant);
+  prev.style.display='block';
+}
+
+function registrarVenta(){
+  const pid=document.getElementById('v-prod').value;
+  const cant=parseInt(document.getElementById('v-cant').value)||0;
+  const precio=parseFloat(document.getElementById('v-precio').value)||0;
+  const medio=document.getElementById('v-medio').value;
+  const vendedor='Aldana'; // siempre Aldana como vendedora
+  const fecha=document.getElementById('v-fecha').value||hoy();
+  if(!pid){alert('Seleccioná un producto');return;}
+  if(cant<=0){alert('La cantidad debe ser mayor a 0');return;}
+  if(precio<=0){alert('No se pudo cargar el precio, verificá el producto');return;}
+  const prod=db.stock.find(p=>p.id==pid);
+  if(!prod){alert('Producto no encontrado');return;}
+  if(prod.stock<cant){alert(`Stock insuficiente. Quedan ${prod.stock} unidades.`);return;}
+  prod.stock-=cant;
+  const total=precio*cant;
+  const rent=calcularRentabilidad(prod,precio);
+  db.ventas.push({
+    id:db.nv++,fecha,producto:prod.nombre,modelo:prod.modelo,
+    cantidad:cant,precio,total,medio,vendedor,
+    costo:rent.costoPesos*cant,
+    ganancia_neta:rent.gananciaNeta*cant,
+    comision_aldana:rent.comisionAldana*cant
+  });
+  // Si WooCommerce está conectado, sincronizar stock
+  if(window.wooConectado)sincronizarStockWoo(prod,prod.stock);
+  save();renderVentas();renderDashboard();actualizarSelectProducto();
+  // Reset POS
+  document.getElementById('v-prod').value='';
+  document.getElementById('v-cant').value=1;
+  document.getElementById('v-precio').value='';
+  document.getElementById('pos-prod-info').style.display='none';
+  document.getElementById('v-preview').style.display='none';
+  toast(`✓ Venta registrada — ${fmtM(total)}`);
+}
+
+function eliminarVenta(id){
+  const v=db.ventas.find(x=>x.id===id);
+  if(!v)return;
+  const p=db.stock.find(x=>x.nombre===v.producto);
+  if(p)p.stock+=v.cantidad;
+  db.ventas=db.ventas.filter(x=>x.id!==id);
+  save();renderVentas();renderDashboard();actualizarSelectProducto();
+  toast('Venta eliminada');
+}
+
+// ── EDITAR VENTA ──
+function abrirModalEditarVenta(id){
+  const v=db.ventas.find(x=>x.id===id);
+  if(!v)return;
+  // Poblar select de productos
+  const sel=document.getElementById('ev-prod');
+  sel.innerHTML='';
+  db.stock.forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p.id; o.textContent=p.nombre;
+    sel.appendChild(o);
+  });
+  // Pre-cargar datos de la venta
+  const prod=db.stock.find(p=>p.nombre===v.producto);
+  document.getElementById('ev-id').value=id;
+  sel.value=prod?prod.id:'';
+  document.getElementById('ev-cant').value=v.cantidad;
+  document.getElementById('ev-precio').value=v.precio;
+  document.getElementById('ev-medio').value=v.medio;
+  document.getElementById('ev-vend').value=v.vendedor;
+  document.getElementById('ev-fecha').value=v.fecha;
+  document.getElementById('modal-editar-venta').style.display='flex';
+}
+function cerrarModalEditarVenta(){
+  document.getElementById('modal-editar-venta').style.display='none';
+}
+function guardarEdicionVenta(){
+  const id=parseInt(document.getElementById('ev-id').value);
+  const pid=document.getElementById('ev-prod').value;
+  const cant=parseInt(document.getElementById('ev-cant').value)||0;
+  const precio=parseFloat(document.getElementById('ev-precio').value)||0;
+  const medio=document.getElementById('ev-medio').value;
+  const vendedor=document.getElementById('ev-vend').value;
+  const fecha=document.getElementById('ev-fecha').value||hoy();
+  if(cant<=0){alert('La cantidad debe ser mayor a 0');return;}
+  if(precio<=0){alert('El precio debe ser mayor a 0');return;}
+  const vVieja=db.ventas.find(x=>x.id===id);
+  if(!vVieja)return;
+  const prodViejo=db.stock.find(p=>p.nombre===vVieja.producto);
+  const prodNuevo=db.stock.find(p=>p.id==pid);
+  if(!prodNuevo){alert('Producto no encontrado');return;}
+  // Verificar stock disponible (devolver lo viejo, luego descontar lo nuevo)
+  const stockDisponible=(prodNuevo.stock)+(prodViejo&&prodViejo.id===prodNuevo.id?vVieja.cantidad:0);
+  if(cant>stockDisponible){alert(`Stock insuficiente. Hay ${prodNuevo.stock} unidades disponibles.`);return;}
+  // Revertir stock de la venta vieja
+  if(prodViejo)prodViejo.stock+=vVieja.cantidad;
+  // Calcular nueva rentabilidad
+  const rent=calcularRentabilidad(prodNuevo,precio);
+  // Actualizar la venta in-place
+  vVieja.producto=prodNuevo.nombre;
+  vVieja.modelo=prodNuevo.modelo;
+  vVieja.cantidad=cant;
+  vVieja.precio=precio;
+  vVieja.total=precio*cant;
+  vVieja.medio=medio;
+  vVieja.vendedor=vendedor;
+  vVieja.fecha=fecha;
+  vVieja.costo=rent.costoPesos*cant;
+  vVieja.ganancia_neta=rent.gananciaNeta*cant;
+  vVieja.comision_aldana=rent.comisionAldana*cant;
+  // Descontar stock nuevo
+  prodNuevo.stock-=cant;
+  save();
+  cerrarModalEditarVenta();
+  renderVentas();renderDashboard();
+  toast('Venta actualizada ✓');
+}
+
+// ── EDITAR COMPRA ──
+function abrirModalEditarCompra(id){
+  const c=db.compras.find(x=>x.id===id);
+  if(!c)return;
+  const sel=document.getElementById('ec-prod');
+  sel.innerHTML='';
+  db.stock.forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p.id; o.textContent=p.nombre;
+    sel.appendChild(o);
+  });
+  const prod=db.stock.find(p=>p.nombre===c.producto);
+  document.getElementById('ec-id').value=id;
+  sel.value=prod?prod.id:'';
+  document.getElementById('ec-prov').value=c.proveedor||'';
+  document.getElementById('ec-cant').value=c.cantidad;
+  document.getElementById('ec-precio-u').value=c.precioUnitario;
+  document.getElementById('ec-fecha').value=c.fecha;
+  document.getElementById('ec-obs').value=c.observaciones||'';
+  document.getElementById('modal-editar-compra').style.display='flex';
+}
+function cerrarModalEditarCompra(){
+  document.getElementById('modal-editar-compra').style.display='none';
+}
+function guardarEdicionCompra(){
+  const id=parseInt(document.getElementById('ec-id').value);
+  const pid=document.getElementById('ec-prod').value;
+  const prov=document.getElementById('ec-prov').value.trim();
+  const cant=parseInt(document.getElementById('ec-cant').value)||0;
+  const precioU=parseFloat(document.getElementById('ec-precio-u').value)||0;
+  const fecha=document.getElementById('ec-fecha').value||hoy();
+  const obs=document.getElementById('ec-obs').value.trim();
+  if(cant<=0){alert('La cantidad debe ser mayor a 0');return;}
+  if(precioU<=0){alert('El precio unitario debe ser mayor a 0');return;}
+  const cVieja=db.compras.find(x=>x.id===id);
+  if(!cVieja)return;
+  const prodViejo=db.stock.find(p=>p.nombre===cVieja.producto);
+  const prodNuevo=db.stock.find(p=>p.id==pid);
+  if(!prodNuevo){alert('Producto no encontrado');return;}
+  // Revertir stock de la compra vieja
+  if(prodViejo)prodViejo.stock-=cVieja.cantidad;
+  // Actualizar compra in-place
+  cVieja.proveedor=prov||'—';
+  cVieja.producto=prodNuevo.nombre;
+  cVieja.modelo=prodNuevo.modelo;
+  cVieja.cantidad=cant;
+  cVieja.precioUnitario=precioU;
+  cVieja.precioTotal=precioU*cant;
+  cVieja.fecha=fecha;
+  cVieja.observaciones=obs;
+  // Actualizar stock y costo del producto nuevo
+  prodNuevo.stock+=cant;
+  prodNuevo.costo=precioU;
+  save();
+  cerrarModalEditarCompra();
+  renderCompras();renderInventario();actualizarSelectProducto();actualizarSelectProductoCompra();
+  toast('Compra actualizada ✓');
+}
+
+function renderVentas(){
+  const tb=document.getElementById('tabla-ventas');
+  const ventas=[...db.ventas].reverse();
+  if(!ventas.length){tb.innerHTML='<tr><td colspan="8" class="er">Sin ventas registradas</td></tr>';return;}
+  tb.innerHTML=ventas.map(v=>`<tr>
+    <td>${fmtDate(v.fecha)}</td>
+    <td style="font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${v.producto}</td>
+    <td>${v.cantidad}</td>
+    <td style="font-weight:700" class="pos">${fmtM(v.total)}</td>
+    <td class="pos">${fmtM(v.ganancia_neta||0)}</td>
+    <td>${bMedio(v.medio)}</td>
+    <td><span class="b ${v.vendedor==='Aldana'?'b-a':'b-gr'}">${v.vendedor}</span></td>
+    <td>
+      <div style="display:flex;gap:4px">
+        <button class="btn-del-sm" onclick="abrirModalEditarVenta(${v.id})" title="Editar venta">✎</button>
+        <button class="btn-x" onclick="eliminarVenta(${v.id})">✕</button>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+function registrarGasto(){
+  const desc=document.getElementById('g-desc').value.trim();
+  const cat=document.getElementById('g-cat').value;
+  const monto=parseFloat(document.getElementById('g-monto').value)||0;
+  const medio=document.getElementById('g-medio').value;
+  const fecha=document.getElementById('g-fecha').value||hoy();
+  if(!desc){alert('Ingresá una descripción');return;}
+  if(monto<=0){alert('El monto debe ser mayor a 0');return;}
+  db.gastos.push({id:db.ng++,fecha,desc,cat,monto,medio});
+  save();renderGastos();renderDashboard();
+  document.getElementById('g-desc').value='';document.getElementById('g-monto').value='';
+  toast('Gasto registrado ✓');
+}
+
+function eliminarGasto(id){
+  db.gastos=db.gastos.filter(x=>x.id!==id);
+  save();renderGastos();renderDashboard();toast('Gasto eliminado');
+}
+
+function renderGastos(){
+  const tb=document.getElementById('tabla-gastos');
+  const gastos=[...db.gastos].reverse();
+  if(!gastos.length){tb.innerHTML='<tr><td colspan="6" class="er">Sin gastos registrados</td></tr>';return;}
+  tb.innerHTML=gastos.map(g=>`<tr>
+    <td>${fmtDate(g.fecha)}</td><td>${g.desc}</td>
+    <td><span class="b b-b">${g.cat}</span></td>
+    <td style="font-weight:700" class="neg">-${fmtM(g.monto)}</td>
+    <td>${bMedio(g.medio)}</td>
+    <td><button class="btn-x" onclick="eliminarGasto(${g.id})">✕</button></td>
+  </tr>`).join('');
+}
+
+// ── COMPRAS ──
+function actualizarSelectProductoCompra(){
+  const sel=document.getElementById('c-prod');
+  if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Seleccioná un producto...</option>';
+  const sorted=[...db.stock].sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  sorted.forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p.id;
+    o.textContent=`${p.nombre}  [costo actual: ${fmtM(p.costo||0)}]`;
+    sel.appendChild(o);
+  });
+  if(cur)sel.value=cur;
+}
+
+function actualizarTotalCompra(){
+  const cant=parseFloat(document.getElementById('c-cant').value)||0;
+  const unit=parseFloat(document.getElementById('c-precio-u').value)||0;
+  document.getElementById('c-precio-t').value=cant&&unit?(cant*unit).toFixed(2):'';
+  actualizarPreviewCompra();
+}
+function actualizarUnitarioCompra(){
+  const cant=parseFloat(document.getElementById('c-cant').value)||0;
+  const total=parseFloat(document.getElementById('c-precio-t').value)||0;
+  if(cant>0)document.getElementById('c-precio-u').value=(total/cant).toFixed(2);
+  actualizarPreviewCompra();
+}
+function actualizarPreviewCompra(){
+  const pid=document.getElementById('c-prod').value;
+  const unit=parseFloat(document.getElementById('c-precio-u').value)||0;
+  const prev=document.getElementById('c-preview');
+  if(!pid||!unit){prev.style.display='none';return;}
+  const prod=db.stock.find(p=>p.id==pid);
+  if(!prod){prev.style.display='none';return;}
+  document.getElementById('prev-costo-actual').textContent=fmtM(prod.costo||0);
+  document.getElementById('prev-costo-nuevo').textContent=fmtM(unit);
+  prev.style.display='block';
+}
+
+function registrarCompra(){
+  const prov=document.getElementById('c-prov').value.trim();
+  const pid=document.getElementById('c-prod').value;
+  const cant=parseInt(document.getElementById('c-cant').value)||0;
+  const precioU=parseFloat(document.getElementById('c-precio-u').value)||0;
+  const precioT=parseFloat(document.getElementById('c-precio-t').value)||(cant*precioU);
+  const obs=document.getElementById('c-obs').value.trim();
+  const fecha=document.getElementById('c-fecha').value||hoy();
+  if(!pid){alert('Seleccioná un producto');return;}
+  if(cant<=0){alert('La cantidad debe ser mayor a 0');return;}
+  if(precioU<=0){alert('Ingresá el precio unitario');return;}
+  const prod=db.stock.find(p=>p.id==pid);
+  if(!prod){alert('Producto no encontrado');return;}
+
+  const costoAnterior=prod.costo||0;
+  const variacion=costoAnterior>0?((precioU-costoAnterior)/costoAnterior*100):0;
+
+  // Aumentar stock y actualizar costo
+  prod.stock+=cant;
+  prod.costo=precioU;
+
+  // Guardar historial de compras
+  db.compras.push({
+    id:db.nc++,fecha,proveedor:prov||'—',producto:prod.nombre,modelo:prod.modelo,
+    cantidad:cant,precioUnitario:precioU,precioTotal:precioT,observaciones:obs
+  });
+
+  // Historial de costos (para evolución de costos)
+  db.historialCostos.push({
+    fecha,producto:prod.nombre,costoUnitario:precioU,variacionPct:variacion
+  });
+
+  save();
+  renderCompras();renderInventario();actualizarSelectProducto();actualizarSelectProductoCompra();
+  document.getElementById('c-cant').value=1;
+  document.getElementById('c-precio-u').value='';
+  document.getElementById('c-precio-t').value='';
+  document.getElementById('c-obs').value='';
+  document.getElementById('c-preview').style.display='none';
+  toast('Compra registrada ✓ stock y costo actualizados');
+}
+
+function eliminarCompra(id){
+  const c=db.compras.find(x=>x.id===id);
+  if(!c)return;
+  if(!confirm('¿Eliminar esta compra? El stock sumado no se revertirá automáticamente, ajustalo manualmente si hace falta.'))return;
+  db.compras=db.compras.filter(x=>x.id!==id);
+  save();renderCompras();
+  toast('Compra eliminada');
+}
+
+function renderCompras(){
+  const tb=document.getElementById('tabla-compras');
+  if(!tb)return;
+  const compras=[...db.compras].reverse();
+  if(!compras.length){tb.innerHTML='<tr><td colspan="7" class="er">Sin compras registradas</td></tr>';return;}
+  tb.innerHTML=compras.map(c=>`<tr>
+    <td>${fmtDate(c.fecha)}</td>
+    <td style="font-size:11.5px">${c.proveedor}</td>
+    <td style="font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.producto}</td>
+    <td>${c.cantidad}</td>
+    <td>${fmtM(c.precioUnitario)}</td>
+    <td style="font-weight:700" class="amb">${fmtM(c.precioTotal)}</td>
+    <td>
+      <div style="display:flex;gap:4px">
+        <button class="btn-del-sm" onclick="abrirModalEditarCompra(${c.id})" title="Editar compra">✎</button>
+        <button class="btn-x" onclick="eliminarCompra(${c.id})">✕</button>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+// ── INVENTARIO ──
+const BRAND_COLORS = {
+  'Elfbar / EBCreate':'b-c',
+  'Ignite':'b-r',
+  'Lost Mary':'b-p',
+  'Masking':'b-g',
+  'THC / Cannabis':'b-a',
+  'Otros':'b-gr'
+};
+
+function renderInventario(){
+  // Rebuild from db.stock
+  const byBrand={};
+  db.stock.forEach(p=>{
+    if(!byBrand[p.marca])byBrand[p.marca]={};
+    if(!byBrand[p.marca][p.modelo])byBrand[p.marca][p.modelo]={
+      precio_venta:p.precio, comision_aldana:p.comision_aldana,
+      costoUSD:p.costoUSD||0, sabores:[]
+    };
+    byBrand[p.marca][p.modelo].sabores.push({sabor:p.sabor,stock:p.stock,id:p.id,costo:p.costo||0,costoUSD:p.costoUSD||0,precio:p.precio,comision_aldana:p.comision_aldana});
+  });
+
+  const totalUd=db.stock.reduce((a,p)=>a+p.stock,0);
+  const agotados=db.stock.filter(p=>p.stock===0).length;
+  const bajos=db.stock.filter(p=>p.stock>0&&p.stock<=p.min).length;
+  document.getElementById('inv-resumen').textContent=
+    `${db.stock.length} productos · ${totalUd} unidades · ${agotados} agotados · ${bajos} con stock bajo`;
+
+  const container=document.getElementById('inv-container');
+  container.innerHTML='';
+
+  Object.entries(byBrand).forEach(([brand,modelos])=>{
+    const totalBrand=Object.values(modelos).reduce((a,m)=>a+m.sabores.reduce((b,s)=>b+s.stock,0),0);
+    const modCount=Object.keys(modelos).length;
+    const bcolor=BRAND_COLORS[brand]||'b-gr';
+
+    const brandEl=document.createElement('div');
+    brandEl.className='inv-brand';
+    brandEl.innerHTML=`
+      <div class="inv-brand-hdr" onclick="toggleBrand(this)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="chevron" style="color:var(--text3)"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="bname">${brand}</span>
+        </div>
+        <div class="bstats">
+          <span class="b ${bcolor}">${modCount} modelos</span>
+          <span class="b b-gr">${totalBrand} ud</span>
+        </div>
+      </div>
+      <div class="inv-brand-body" id="brand-${brand.replace(/[^a-z0-9]/gi,'_')}"></div>
+    `;
+    container.appendChild(brandEl);
+
+    const brandBody=brandEl.querySelector('.inv-brand-body');
+    Object.entries(modelos).forEach(([modelo,data])=>{
+      const totalStock=data.sabores.reduce((a,s)=>a+s.stock,0);
+      const agot=data.sabores.filter(s=>s.stock===0).length;
+      const valorStock=totalStock*data.precio_venta;
+      const valorCosto=data.sabores.reduce((a,s)=>a+s.stock*(calcularRentabilidad(s).costoPesos),0);
+      const rentModelo=calcularRentabilidad({costoUSD:data.costoUSD,costo:0,precio:data.precio_venta,comision_aldana:data.comision_aldana});
+
+      const modelEl=document.createElement('div');
+      modelEl.className='inv-modelo';
+      let stockLabel=totalStock>0?`${totalStock} ud`:'AGOTADO';
+      let stockClass=totalStock===0?'sz':(totalStock<=5?'sw':'so');
+
+      modelEl.innerHTML=`
+        <div class="inv-modelo-hdr" onclick="toggleModelo(this)">
+          <div style="display:flex;align-items:center;gap:8px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="chevron" style="color:var(--text3)"><polyline points="9 18 15 12 9 6"/></svg>
+            <span class="mname">${modelo}</span>
+          </div>
+          <div class="minfo">
+            <span class="${stockClass}" style="font-weight:600">${stockLabel}</span>
+            <span>${fmtM(data.precio_venta)}</span>
+            ${agot>0?`<span class="b b-r">${agot} agotados</span>`:''}
+          </div>
+        </div>
+        <div class="inv-modelo-body">
+          <div class="inv-modelo-meta">
+            <div class="inv-meta-item"><div class="iml">Precio venta</div><div class="imv neu">${fmtM(data.precio_venta)}</div></div>
+            <div class="inv-meta-item"><div class="iml">Ganancia neta (real)</div><div class="imv ${rentModelo.gananciaNeta>=0?'pos':'neg'}">${fmtM(rentModelo.gananciaNeta)}</div></div>
+            <div class="inv-meta-item"><div class="iml">Valor del stock (venta)</div><div class="imv">${fmtM(valorStock)}</div></div>
+            <div class="inv-meta-item"><div class="iml">Capital invertido (costo)</div><div class="imv amb">${fmtM(valorCosto)}</div></div>
+          </div>
+          <div class="sabores-grid">
+            ${data.sabores.map(s=>{
+              let sc=s.stock===0?'sz':(s.stock<=3?'sw':'so');
+              return`<div class="sabor-card" style="flex-direction:column;align-items:stretch;gap:5px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span class="sabor-name">${s.sabor}</span>
+                  <div class="sabor-actions">
+                    <span class="sabor-stock ${sc}">${s.stock===0?'✗':s.stock}</span>
+                    <button class="btn-del-sm" onclick="eliminarProducto(${s.id})" title="Eliminar producto">✕</button>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3)">
+                  <span style="flex-shrink:0">Costo USD</span>
+                  <input type="number" class="costo-edit" value="${s.costoUSD||0}" min="0" step="0.01" onchange="actualizarCostoUSD(${s.id},this.value)"/>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      brandBody.appendChild(modelEl);
+    });
+  });
+}
+
+function actualizarCostoUSD(id,valor){
+  const p=db.stock.find(x=>x.id===id);
+  if(!p)return;
+  const nuevo=parseFloat(valor)||0;
+  if(nuevo===p.costoUSD)return;
+  p.costoUSD=nuevo;
+  save();
+  renderInventario();
+  toast('Costo en USD actualizado ✓');
+}
+
+function eliminarProducto(id){
+  const p=db.stock.find(x=>x.id===id);
+  if(!p)return;
+  if(p.stock>0){
+    if(!confirm(`"${p.nombre}" todavía tiene ${p.stock} unidades en stock. ¿Seguro que querés eliminarlo del sistema? Esto no afecta ventas ya registradas.`))return;
+  }else{
+    if(!confirm(`¿Eliminar "${p.nombre}" del inventario?`))return;
+  }
+  db.stock=db.stock.filter(x=>x.id!==id);
+  save();
+  renderInventario();
+  actualizarSelectProducto();
+  actualizarSelectProductoCompra();
+  toast('Producto eliminado');
+}
+
+// ── MODAL NUEVO PRODUCTO ──
+function listaCategoriasExistentes(){
+  const cats=new Set(['Vapes descartables','Pods recargables','Líquidos','THC / Cannabis','AirPods']);
+  db.stock.forEach(p=>{if(p.categoria)cats.add(p.categoria);});
+  return[...cats];
+}
+function listaMarcasExistentes(){
+  return[...new Set(db.stock.map(p=>p.marca))].sort();
+}
+function listaModelosExistentes(){
+  return[...new Set(db.stock.map(p=>p.modelo))].sort();
+}
+
+function abrirModalProducto(){
+  // poblar datalists
+  document.getElementById('lista-marcas').innerHTML=listaMarcasExistentes().map(m=>`<option value="${m}">`).join('');
+  document.getElementById('lista-modelos').innerHTML=listaModelosExistentes().map(m=>`<option value="${m}">`).join('');
+  // poblar categorías existentes (por si hay categorías custom creadas antes)
+  const sel=document.getElementById('np-categoria');
+  const customCats=listaCategoriasExistentes().filter(c=>!['Vapes descartables','Pods recargables','Líquidos','THC / Cannabis','AirPods'].includes(c));
+  // limpiar opciones custom previas (mantener las 4 fijas + la opción crear nueva)
+  sel.querySelectorAll('option[data-custom]').forEach(o=>o.remove());
+  customCats.forEach(c=>{
+    const o=document.createElement('option');
+    o.value=c;o.textContent=c;o.setAttribute('data-custom','1');
+    sel.insertBefore(o,sel.querySelector('option[value="__nueva__"]'));
+  });
+  // limpiar campos
+  ['np-marca','np-modelo','np-sabor','np-costo-usd','np-precio','np-comision','np-categoria-nueva'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('np-stock').value=0;
+  document.getElementById('np-min').value=3;
+  document.getElementById('np-categoria').value='Vapes descartables';
+  document.getElementById('np-categoria-nueva').style.display='none';
+  document.getElementById('modal-producto').style.display='flex';
+}
+
+function cerrarModalProducto(){
+  document.getElementById('modal-producto').style.display='none';
+}
+
+document.addEventListener('change',(e)=>{
+  if(e.target&&e.target.id==='np-categoria'){
+    document.getElementById('np-categoria-nueva').style.display=(e.target.value==='__nueva__')?'block':'none';
+  }
+  if(e.target&&e.target.id==='np-modelo'){
+    // Autocompletar costo/precio/comisión si el modelo ya existe en MODELOS o en stock
+    const valor=e.target.value.trim();
+    const existente=db.stock.find(p=>p.modelo===valor);
+    const refCatalogo=MODELOS[valor];
+    if(existente){
+      document.getElementById('np-marca').value=existente.marca;
+      document.getElementById('np-costo-usd').value=existente.costoUSD||0;
+      document.getElementById('np-precio').value=existente.precio||0;
+      document.getElementById('np-comision').value=existente.comision_aldana||0;
+      if(existente.categoria)document.getElementById('np-categoria').value=existente.categoria;
+    }else if(refCatalogo){
+      document.getElementById('np-marca').value=refCatalogo.marca||'';
+      document.getElementById('np-costo-usd').value=refCatalogo.costoUSD||0;
+      document.getElementById('np-precio').value=refCatalogo.precio_venta||0;
+      document.getElementById('np-comision').value=refCatalogo.comision_aldana||0;
+    }
+  }
+});
+
+function guardarProductoNuevo(){
+  const marca=document.getElementById('np-marca').value.trim();
+  let categoria=document.getElementById('np-categoria').value;
+  if(categoria==='__nueva__'){
+    categoria=document.getElementById('np-categoria-nueva').value.trim();
+    if(!categoria){alert('Escribí el nombre de la categoría nueva');return;}
+  }
+  const modelo=document.getElementById('np-modelo').value.trim();
+  const sabor=document.getElementById('np-sabor').value.trim();
+  const stock=parseInt(document.getElementById('np-stock').value)||0;
+  const costoUSD=parseFloat(document.getElementById('np-costo-usd').value)||0;
+  const precio=parseFloat(document.getElementById('np-precio').value)||0;
+  const comision=parseFloat(document.getElementById('np-comision').value)||0;
+  const min=parseInt(document.getElementById('np-min').value)||3;
+
+  if(!marca){alert('Ingresá la marca');return;}
+  if(!modelo){alert('Ingresá el modelo');return;}
+  if(!sabor){alert('Ingresá el sabor o variante');return;}
+  if(precio<=0){alert('Ingresá el precio de venta');return;}
+
+  const nombreCompleto=`${modelo} - ${sabor}`;
+  if(db.stock.some(p=>p.nombre===nombreCompleto)){
+    alert('Ya existe un producto con ese modelo y sabor. Si querés modificarlo, editalo desde Inventario.');
+    return;
+  }
+
+  const nuevoId=db.stock.length?Math.max(...db.stock.map(p=>p.id))+1:1;
+  db.stock.push({
+    id:nuevoId,nombre:nombreCompleto,modelo,sabor,marca,stock,
+    costo:0,costoUSD,precio,comision_aldana:comision,min,categoria
+  });
+  save();
+  cerrarModalProducto();
+  renderInventario();
+  actualizarSelectProducto();
+  actualizarSelectProductoCompra();
+  toast('Producto creado ✓');
+}
+
+function toggleBrand(hdr){
+  hdr.closest('.inv-brand').classList.toggle('open');
+}
+function toggleModelo(hdr){
+  hdr.closest('.inv-modelo').classList.toggle('open');
+}
+function expandirTodo(){
+  document.querySelectorAll('.inv-brand,.inv-modelo').forEach(el=>el.classList.add('open'));
+}
+
+// ── INTELIGENCIA DE STOCK ──
+function diasEntre(f1,f2){
+  return Math.round((new Date(f2)-new Date(f1))/86400000);
+}
+function ventasDelProducto(nombre){
+  return db.ventas.filter(v=>v.producto===nombre);
+}
+function ventasEnVentana(nombre,dias){
+  const limite=new Date();
+  limite.setDate(limite.getDate()-dias);
+  return ventasDelProducto(nombre)
+    .filter(v=>new Date(v.fecha)>=limite)
+    .reduce((a,v)=>a+v.cantidad,0);
+}
+function ultimaVenta(nombre){
+  const vs=ventasDelProducto(nombre);
+  if(!vs.length)return null;
+  return vs.reduce((a,v)=>v.fecha>a?v.fecha:a,vs[0].fecha);
+}
+function diasSinVenta(nombre){
+  const u=ultimaVenta(nombre);
+  if(!u)return null; // sin ventas registradas nunca
+  return diasEntre(u,hoy());
+}
+
+// Calcula métricas de rotación/cobertura para un producto del stock
+function analizarProducto(p){
+  const v30=ventasEnVentana(p.nombre,30);
+  const v60=ventasEnVentana(p.nombre,60);
+  const v90=ventasEnVentana(p.nombre,90);
+  const promDiario=v30/30; // velocidad de rotación reciente
+  const diasCobertura=promDiario>0?p.stock/promDiario:(p.stock>0?Infinity:0);
+  let estado;
+  if(promDiario<=0){
+    estado=p.stock>0?'no-comprar':'sin-stock-sin-venta';
+  }else if(diasCobertura<10){
+    estado='urgente';
+  }else if(diasCobertura<20){
+    estado='recomendada';
+  }else{
+    estado='suficiente';
+  }
+  return{...p,v30,v60,v90,promDiario,diasCobertura,estado};
+}
+
+function badgeEstado(estado){
+  const map={
+    'urgente':'<span class="b b-urg">Compra urgente</span>',
+    'recomendada':'<span class="b b-rec">Compra recomendada</span>',
+    'suficiente':'<span class="b b-suf">Stock suficiente</span>',
+    'no-comprar':'<span class="b b-noc">No reponer todavía</span>',
+    'sin-stock-sin-venta':'<span class="b b-noc">Sin datos / sin stock</span>'
+  };
+  return map[estado]||'';
+}
+
+// ── REPOSICIÓN ──
+function setRepoTab(tab,btn){
+  document.querySelectorAll('#reposicion .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['ranking','clavados','agotamiento'].forEach(t=>{
+    document.getElementById('repo-'+t).style.display=(t===tab?'block':'none');
+  });
+}
+
+function renderReposicion(){
+  const analizados=db.stock.map(analizarProducto);
+
+  // Métricas resumen
+  const urgentes=analizados.filter(p=>p.estado==='urgente').length;
+  const recomendadas=analizados.filter(p=>p.estado==='recomendada').length;
+  const suficientes=analizados.filter(p=>p.estado==='suficiente').length;
+  const sinDatos=analizados.filter(p=>p.estado==='no-comprar'||p.estado==='sin-stock-sin-venta').length;
+  document.getElementById('repo-metrics').innerHTML=`
+    <div class="metric"><div class="ml">Compra urgente</div><div class="mv neg">${urgentes}</div><div class="ms">productos</div></div>
+    <div class="metric"><div class="ml">Compra recomendada</div><div class="mv amb">${recomendadas}</div><div class="ms">productos</div></div>
+    <div class="metric"><div class="ml">Stock suficiente</div><div class="mv pos">${suficientes}</div><div class="ms">productos</div></div>
+    <div class="metric"><div class="ml">Sin rotación / sin datos</div><div class="mv neu">${sinDatos}</div><div class="ms">productos</div></div>
+  `;
+
+  // Ranking de compra: ordenar por urgencia (menor cobertura primero), solo los que tienen venta reciente
+  const orden={urgente:0,recomendada:1,suficiente:2,'no-comprar':3,'sin-stock-sin-venta':4};
+  const ranking=[...analizados].sort((a,b)=>{
+    if(orden[a.estado]!==orden[b.estado])return orden[a.estado]-orden[b.estado];
+    return a.diasCobertura-b.diasCobertura;
+  });
+  const tbR=document.getElementById('tabla-repo');
+  if(!ranking.length){tbR.innerHTML='<tr><td colspan="8" class="er">Sin productos en stock</td></tr>';}
+  else{
+    tbR.innerHTML=ranking.map(p=>{
+      const cobTxt=p.diasCobertura===Infinity?'∞':(p.promDiario>0?Math.round(p.diasCobertura)+' d':'—');
+      return`<tr>
+        <td style="font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.nombre}</td>
+        <td style="font-weight:700">${p.stock}</td>
+        <td>${p.v30}</td><td>${p.v60}</td><td>${p.v90}</td>
+        <td>${p.promDiario.toFixed(2)}</td>
+        <td>${cobTxt}</td>
+        <td>${badgeEstado(p.estado)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Productos clavados: sin ventas hace 30+ días (o nunca), ordenados por antigüedad
+  const clavados=db.stock
+    .filter(p=>p.stock>0)
+    .map(p=>({...p,dias:diasSinVenta(p.nombre)}))
+    .filter(p=>p.dias===null||p.dias>=30)
+    .sort((a,b)=>{
+      if(a.dias===null&&b.dias===null)return 0;
+      if(a.dias===null)return -1; // sin venta nunca = más antiguo posible, primero
+      if(b.dias===null)return 1;
+      return b.dias-a.dias;
+    });
+  const tbC=document.getElementById('tabla-clavados');
+  if(!clavados.length){tbC.innerHTML='<tr><td colspan="6" class="er">No hay productos clavados (30+ días sin venta)</td></tr>';}
+  else{
+    tbC.innerHTML=clavados.map(p=>{
+      let badge;
+      if(p.dias===null)badge='<span class="b b-noc">Sin ventas registradas</span>';
+      else if(p.dias>=90)badge='<span class="b b-urg">90+ días</span>';
+      else if(p.dias>=60)badge='<span class="b b-rec">60+ días</span>';
+      else badge='<span class="b b-amb" style="background:var(--amber-bg);color:var(--amber)">30+ días</span>';
+      const valorCosto=p.stock*calcularRentabilidad(p).costoPesos;
+      return`<tr>
+        <td style="font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.nombre}</td>
+        <td>${p.stock}</td>
+        <td>${fmtM(valorCosto)}</td>
+        <td>${ultimaVenta(p.nombre)?fmtDate(ultimaVenta(p.nombre)):'Nunca'}</td>
+        <td>${p.dias===null?'—':p.dias+' d'}</td>
+        <td>${badge}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Pronóstico de agotamiento: solo productos con rotación activa
+  const agotamiento=analizados
+    .filter(p=>p.promDiario>0&&p.stock>0)
+    .sort((a,b)=>a.diasCobertura-b.diasCobertura);
+  const tbA=document.getElementById('tabla-agotamiento');
+  if(!agotamiento.length){tbA.innerHTML='<tr><td colspan="4" class="er">Sin suficientes ventas recientes para estimar agotamiento</td></tr>';}
+  else{
+    tbA.innerHTML=agotamiento.map(p=>{
+      const dias=Math.round(p.diasCobertura);
+      const cls=dias<10?'neg':(dias<20?'amb':'pos');
+      return`<tr>
+        <td style="font-size:11px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.nombre}</td>
+        <td style="font-weight:700">${p.stock}</td>
+        <td>${p.promDiario.toFixed(2)}/día</td>
+        <td class="${cls}" style="font-weight:700">${dias} días</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ── CAPITAL ──
+function renderCapital(){
+  const stock=db.stock;
+  const totalUds=stock.reduce((a,p)=>a+p.stock,0);
+  const valorCosto=stock.reduce((a,p)=>a+p.stock*calcularRentabilidad(p).costoPesos,0);
+  const valorVenta=stock.reduce((a,p)=>a+p.stock*(p.precio||0),0);
+  const gananciaPotencial=valorVenta-valorCosto;
+  const margenPct=valorVenta>0?(gananciaPotencial/valorVenta*100):0;
+  const sinCosto=stock.filter(p=>!p.costoUSD&&!p.costo).length;
+
+  document.getElementById('capital-metrics').innerHTML=`
+    <div class="metric"><div class="ml">Capital invertido (costo)</div><div class="mv amb">${fmtM(valorCosto)}</div><div class="ms">stock al costo, en pesos al dólar actual</div></div>
+    <div class="metric"><div class="ml">Valor stock a venta</div><div class="mv neu">${fmtM(valorVenta)}</div></div>
+    <div class="metric"><div class="ml">Ganancia potencial</div><div class="mv pos">${fmtM(gananciaPotencial)}</div><div class="ms">margen ${margenPct.toFixed(1)}%</div></div>
+    <div class="metric"><div class="ml">Unidades en stock</div><div class="mv neu">${totalUds} ud</div></div>
+    <div class="metric"><div class="ml">Productos sin costo cargado</div><div class="mv ${sinCosto?'neg':'pos'}">${sinCosto}</div><div class="ms">cargalo en Inventario</div></div>
+  `;
+
+  // Rentabilidad por categoría
+  const categorias=['Vapes descartables','Pods recargables','Líquidos','THC / Cannabis','AirPods'];
+  const tbR=document.getElementById('tabla-rentabilidad');
+  tbR.innerHTML=categorias.map(cat=>{
+    const items=stock.filter(p=>(p.categoria||categoriaDeMarca(p.marca,p.modelo))===cat);
+    const vc=items.reduce((a,p)=>a+p.stock*calcularRentabilidad(p).costoPesos,0);
+    const vv=items.reduce((a,p)=>a+p.stock*(p.precio||0),0);
+    const gp=vv-vc;
+    const margen=vv>0?(gp/vv*100):0;
+    if(!items.length)return '';
+    return`<tr>
+      <td style="font-weight:600">${cat}</td>
+      <td>${fmtM(vc)}</td>
+      <td>${fmtM(vv)}</td>
+      <td class="pos" style="font-weight:700">${fmtM(gp)}</td>
+      <td>${margen.toFixed(1)}%</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="5" class="er">Sin datos de categorías</td></tr>';
+
+  // Evolución de costos (historial reciente, últimos 25 registros)
+  const hist=[...db.historialCostos].reverse().slice(0,25);
+  const tbC=document.getElementById('tabla-costos');
+  if(!hist.length){tbC.innerHTML='<tr><td colspan="4" class="er">Sin historial de costos. Se genera al registrar compras.</td></tr>';}
+  else{
+    tbC.innerHTML=hist.map(h=>{
+      const varCls=h.variacionPct>0?'neg':(h.variacionPct<0?'pos':'neu');
+      const varTxt=h.variacionPct===0?'—':(h.variacionPct>0?'+':'')+h.variacionPct.toFixed(1)+'%';
+      return`<tr>
+        <td>${fmtDate(h.fecha)}</td>
+        <td style="font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.producto}</td>
+        <td>${fmtM(h.costoUnitario)}</td>
+        <td class="${varCls}" style="font-weight:600">${varTxt}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Desglose de rentabilidad por modelo (costo USD -> ganancia neta)
+  document.getElementById('dolar-actual-rent').textContent=(db.dolar||1320).toLocaleString('es-AR');
+  const porModelo={};
+  db.stock.forEach(p=>{
+    if(!porModelo[p.modelo])porModelo[p.modelo]=p;
+  });
+  const tbRM=document.getElementById('tabla-rentabilidad-modelo');
+  const filas=Object.values(porModelo).sort((a,b)=>a.modelo.localeCompare(b.modelo));
+  if(!filas.length){tbRM.innerHTML='<tr><td colspan="10" class="er">Sin productos cargados</td></tr>';}
+  else{
+    tbRM.innerHTML=filas.map(p=>{
+      const r=calcularRentabilidad(p);
+      const clsBruta=r.gananciaBruta>=0?'pos':'neg';
+      const clsNeta=r.gananciaNeta>=0?'pos':'neg';
+      return`<tr>
+        <td style="font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.modelo}</td>
+        <td>US$${(p.costoUSD||0).toFixed(2)}</td>
+        <td>${fmtM(r.costoPesos)}</td>
+        <td class="amb">${fmtM(r.pasero)}</td>
+        <td>${fmtM(r.envio)}</td>
+        <td>${fmtM(r.bolsita)}</td>
+        <td>${fmtM(r.precio)}</td>
+        <td class="${clsBruta}" style="font-weight:600">${fmtM(r.gananciaBruta)}</td>
+        <td>${fmtM(r.comisionAldana)}</td>
+        <td class="${clsNeta}" style="font-weight:700">${fmtM(r.gananciaNeta)}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ── ALDANA ──
+function setAldanaTab(tab,btn){
+  document.querySelectorAll('#aldana .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['dia','grafico','comisiones'].forEach(t=>{
+    document.getElementById('ald-tab-'+t).style.display=(t===tab?'block':'none');
+  });
+  if(tab==='dia')renderAldanaDia();
+  if(tab==='grafico')setTimeout(renderAldanaGrafico,30);
+  if(tab==='comisiones')renderTablaComisionesModelo();
+}
+
+function irAHoyAldana(){
+  document.getElementById('ald-fecha-dia').value=hoy();
+  renderAldanaDia();
+}
+
+function renderAldanaDia(){
+  const fecha=document.getElementById('ald-fecha-dia').value||hoy();
+  const ventas=db.ventas.filter(v=>v.vendedor==='Aldana'&&v.fecha===fecha);
+  const totalV=ventas.reduce((a,v)=>a+v.total,0);
+  const totalCom=ventas.reduce((a,v)=>a+(v.comision_aldana||0),0);
+  const totalEf=ventas.filter(v=>v.medio==='Efectivo').reduce((a,v)=>a+v.total,0);
+  const totalDig=ventas.filter(v=>v.medio!=='Efectivo').reduce((a,v)=>a+v.total,0);
+  const uds=ventas.reduce((a,v)=>a+v.cantidad,0);
+
+  document.getElementById('ald-dia-total').textContent=fmtM(totalV);
+  document.getElementById('ald-dia-comision').textContent=fmtM(totalCom);
+  document.getElementById('ald-dia-metrics').innerHTML=`
+    <div class="metric"><div class="ml">Unidades vendidas</div><div class="mv pos">${uds} ud</div></div>
+    <div class="metric"><div class="ml">Efectivo cobrado</div><div class="mv neu">${fmtM(totalEf)}</div></div>
+    <div class="metric"><div class="ml">Digital (transf/MP)</div><div class="mv neu">${fmtM(totalDig)}</div></div>
+    <div class="metric" style="border:1px solid rgba(0,212,212,.25);border-radius:var(--r)"><div class="ml">Comisión a pagarte</div><div class="mv amb" style="font-size:22px">${fmtM(totalCom)}</div></div>
+  `;
+  const tb=document.getElementById('tabla-ald-dia');
+  if(!ventas.length){tb.innerHTML='<tr><td colspan="7" class="er">Sin ventas de Aldana en esta fecha</td></tr>';return;}
+  tb.innerHTML=[...ventas].reverse().map(v=>`<tr>
+    <td>${fmtDate(v.fecha)}</td>
+    <td style="font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${v.producto}</td>
+    <td>${v.cantidad}</td>
+    <td>${fmtM(v.precio)}</td>
+    <td class="pos" style="font-weight:700">${fmtM(v.total)}</td>
+    <td>${bMedio(v.medio)}</td>
+    <td class="amb" style="font-weight:700">${fmtM(v.comision_aldana||0)}</td>
+  </tr>`).join('');
+}
+
+
+function renderAldanaGrafico(){
+  const dias=parseInt(document.getElementById('ald-graf-dias').value)||30;
+  const canvas=document.getElementById('ald-canvas');
+  const empty=document.getElementById('ald-graf-empty');
+
+  // Generar array de fechas del período
+  const fechas=[];
+  for(let i=dias-1;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    fechas.push(d.toISOString().slice(0,10));
+  }
+
+  // Agrupar ventas de Aldana por fecha
+  const porFecha={};
+  fechas.forEach(f=>{porFecha[f]={uds:0,total:0,comision:0};});
+  db.ventas.filter(v=>v.vendedor==='Aldana'&&fechas.includes(v.fecha)).forEach(v=>{
+    porFecha[v.fecha].uds+=v.cantidad;
+    porFecha[v.fecha].total+=v.total;
+    porFecha[v.fecha].comision+=(v.comision_aldana||0);
+  });
+
+  const valores=fechas.map(f=>porFecha[f].uds);
+  const maxVal=Math.max(...valores,1);
+
+  if(valores.every(v=>v===0)){
+    canvas.style.display='none';
+    empty.style.display='block';
+  }else{
+    canvas.style.display='block';
+    empty.style.display='none';
+    dibujarGraficoLinea(canvas,fechas,valores,maxVal);
+  }
+
+  // Ranking de días (ordenado por unidades vendidas, solo días con ventas)
+  const ranking=fechas
+    .map(f=>({fecha:f,...porFecha[f]}))
+    .filter(d=>d.uds>0)
+    .sort((a,b)=>b.uds-a.uds)
+    .slice(0,10);
+  const tbR=document.getElementById('tabla-ald-ranking-dias');
+  if(!ranking.length){tbR.innerHTML='<tr><td colspan="4" class="er">Sin ventas en este período</td></tr>';}
+  else{
+    tbR.innerHTML=ranking.map(d=>`<tr>
+      <td>${fmtDate(d.fecha)}</td>
+      <td style="font-weight:700" class="pos">${d.uds} ud</td>
+      <td>${fmtM(d.total)}</td>
+      <td class="amb" style="font-weight:700">${fmtM(d.comision)}</td>
+    </tr>`).join('');
+  }
+}
+
+function dibujarGraficoLinea(canvas,fechas,valores,maxVal){
+  const ctx=canvas.getContext('2d');
+  const W=canvas.offsetWidth||800;
+  const H=canvas.height||220;
+  canvas.width=W;
+  const PAD={top:20,right:20,bottom:50,left:50};
+  const gW=W-PAD.left-PAD.right;
+  const gH=H-PAD.top-PAD.bottom;
+
+  ctx.clearRect(0,0,W,H);
+
+  // Colores del tema
+  const CYAN='#00d4d4';
+  const GRID='rgba(255,255,255,0.06)';
+  const TEXT='rgba(255,255,255,0.4)';
+
+  // Grilla horizontal
+  const ticks=4;
+  ctx.strokeStyle=GRID;ctx.lineWidth=1;
+  for(let i=0;i<=ticks;i++){
+    const y=PAD.top+gH*(1-i/ticks);
+    ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(PAD.left+gW,y);ctx.stroke();
+    ctx.fillStyle=TEXT;ctx.font='11px sans-serif';ctx.textAlign='right';
+    ctx.fillText(Math.round(maxVal*i/ticks),PAD.left-6,y+4);
+  }
+
+  // Etiquetas de fecha en X (solo algunas para no saturar)
+  const step=Math.ceil(fechas.length/8);
+  ctx.fillStyle=TEXT;ctx.font='10px sans-serif';ctx.textAlign='center';
+  fechas.forEach((f,i)=>{
+    if(i%step===0||i===fechas.length-1){
+      const x=PAD.left+gW*(i/(fechas.length-1||1));
+      const label=f.slice(5); // MM-DD
+      ctx.fillText(label,x,H-PAD.bottom+16);
+    }
+  });
+
+  // Área bajo la curva (relleno semitransparente)
+  ctx.beginPath();
+  fechas.forEach((f,i)=>{
+    const x=PAD.left+gW*(i/(fechas.length-1||1));
+    const y=PAD.top+gH*(1-valores[i]/maxVal);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  const lastX=PAD.left+gW;
+  ctx.lineTo(lastX,PAD.top+gH);ctx.lineTo(PAD.left,PAD.top+gH);ctx.closePath();
+  ctx.fillStyle='rgba(0,212,212,0.08)';ctx.fill();
+
+  // Línea principal
+  ctx.beginPath();ctx.strokeStyle=CYAN;ctx.lineWidth=2.5;ctx.lineJoin='round';
+  fechas.forEach((f,i)=>{
+    const x=PAD.left+gW*(i/(fechas.length-1||1));
+    const y=PAD.top+gH*(1-valores[i]/maxVal);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  // Puntos con valor
+  fechas.forEach((f,i)=>{
+    if(valores[i]===0)return;
+    const x=PAD.left+gW*(i/(fechas.length-1||1));
+    const y=PAD.top+gH*(1-valores[i]/maxVal);
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle=CYAN;ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.9)';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+    ctx.fillText(valores[i],x,y-9);
+  });
+}
+
+function renderTablaComisionesModelo(){
+  const tb=document.getElementById('tabla-comisiones-modelo');
+  // Un representante por modelo (el primero que encontremos)
+  const porModelo={};
+  db.stock.forEach(p=>{if(!porModelo[p.modelo])porModelo[p.modelo]=p;});
+  const filas=Object.values(porModelo).sort((a,b)=>a.modelo.localeCompare(b.modelo));
+  if(!filas.length){tb.innerHTML='<tr><td colspan="4" class="er">Sin productos cargados</td></tr>';return;}
+  tb.innerHTML=filas.map(p=>{
+    const modeloSafe=p.modelo.replace(/'/g,"\\'");
+    return`<tr>
+      <td style="font-size:11.5px;font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.modelo}</td>
+      <td><input type="number" min="0" step="1" value="${p.precio}" id="com-precio-${p.id}" style="width:110px;padding:5px 8px;border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface2);color:var(--text);font-size:12.5px;font-family:inherit"/></td>
+      <td><input type="number" min="0" step="1" value="${p.comision_aldana||0}" id="com-comision-${p.id}" style="width:110px;padding:5px 8px;border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface2);color:var(--text);font-size:12.5px;font-weight:700;font-family:inherit"/></td>
+      <td><button class="btn-p" style="width:auto;padding:6px 12px;font-size:11.5px" onclick="guardarComisionModelo('${modeloSafe}',${p.id})">Guardar</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function guardarComisionModelo(modelo,idRef){
+  const nuevoPrecio=parseFloat(document.getElementById(`com-precio-${idRef}`).value)||0;
+  const nuevaComision=parseFloat(document.getElementById(`com-comision-${idRef}`).value)||0;
+  // Actualiza TODOS los sabores de ese modelo en el stock
+  db.stock.forEach(p=>{
+    if(p.modelo===modelo){
+      p.precio=nuevoPrecio;
+      p.comision_aldana=nuevaComision;
+    }
+  });
+  save();
+  renderTablaComisionesModelo();
+  // Si hay una venta en curso en el modal de "nueva venta", refrescamos su preview también
+  if(typeof actualizarPreview==='function'){
+    try{actualizarPreview();}catch(e){}
+  }
+  alert(`Precio y comisión de "${modelo}" actualizados. Esto ya se aplica a las próximas ventas registradas en "Mi día".`);
+}
+
+// ── CIERRE DE CAJA / ARQUEO ──
+function efectivoEsperadoHoy(){
+  // Suma de ventas en efectivo del día menos gastos en efectivo del día
+  const hoyStr=hoy();
+  const ingEf=db.ventas.filter(v=>v.fecha===hoyStr&&v.medio==='Efectivo').reduce((a,v)=>a+v.total,0);
+  const egrEf=db.gastos.filter(g=>g.fecha===hoyStr&&g.medio==='Efectivo').reduce((a,g)=>a+g.monto,0);
+  return ingEf-egrEf;
+}
+function digitalEsperadoHoy(){
+  const hoyStr=hoy();
+  const ingDig=db.ventas.filter(v=>v.fecha===hoyStr&&(v.medio==='Transferencia'||v.medio==='Mercado Pago')).reduce((a,v)=>a+v.total,0);
+  const egrDig=db.gastos.filter(g=>g.fecha===hoyStr&&(g.medio==='Transferencia'||g.medio==='Mercado Pago')).reduce((a,g)=>a+g.monto,0);
+  return ingDig-egrDig;
+}
+function calcularArqueo(){
+  const contadoEf=parseFloat(document.getElementById('arq-efectivo').value)||0;
+  const contadoDig=parseFloat(document.getElementById('arq-digital').value)||0;
+  const espEf=efectivoEsperadoHoy();
+  const espDig=digitalEsperadoHoy();
+  const difEf=contadoEf-espEf;
+  const difDig=contadoDig-espDig;
+  document.getElementById('arq-esp-ef').textContent=fmtM(espEf);
+  document.getElementById('arq-esp-dig').textContent=fmtM(espDig);
+  const elDifEf=document.getElementById('arq-dif-ef');
+  const elDifDig=document.getElementById('arq-dif-dig');
+  elDifEf.textContent=(difEf>=0?'+':'')+fmtM(difEf);
+  elDifEf.className=difEf===0?'neu':(difEf>0?'pos':'neg');
+  elDifDig.textContent=(difDig>=0?'+':'')+fmtM(difDig);
+  elDifDig.className=difDig===0?'neu':(difDig>0?'pos':'neg');
+  document.getElementById('arq-preview').style.display='block';
+}
+function registrarCierre(){
+  const contadoEf=parseFloat(document.getElementById('arq-efectivo').value)||0;
+  const contadoDig=parseFloat(document.getElementById('arq-digital').value)||0;
+  const notas=document.getElementById('arq-notas').value.trim();
+  const espEf=efectivoEsperadoHoy();
+  const espDig=digitalEsperadoHoy();
+  db.cierres.push({
+    fecha:hoy(),
+    efectivoContado:contadoEf,
+    efectivoEsperado:espEf,
+    diferenciaEfectivo:contadoEf-espEf,
+    digitalContado:contadoDig,
+    digitalEsperado:espDig,
+    diferenciaDigital:contadoDig-espDig,
+    notas
+  });
+  save();
+  document.getElementById('arq-efectivo').value=0;
+  document.getElementById('arq-digital').value=0;
+  document.getElementById('arq-notas').value='';
+  document.getElementById('arq-preview').style.display='none';
+  renderCierres();
+  toast('Cierre registrado ✓');
+}
+function renderCierres(){
+  const tb=document.getElementById('tabla-cierres');
+  if(!tb)return;
+  const cierres=[...db.cierres].reverse();
+  if(!cierres.length){tb.innerHTML='<tr><td colspan="7" class="er">Sin cierres registrados</td></tr>';return;}
+  tb.innerHTML=cierres.map(c=>{
+    const clsEf=c.diferenciaEfectivo===0?'neu':(c.diferenciaEfectivo>0?'pos':'neg');
+    const clsDig=c.diferenciaDigital===0?'neu':(c.diferenciaDigital>0?'pos':'neg');
+    return`<tr>
+      <td>${fmtDate(c.fecha)}</td>
+      <td>${fmtM(c.efectivoContado)}</td>
+      <td>${fmtM(c.efectivoEsperado)}</td>
+      <td class="${clsEf}" style="font-weight:700">${(c.diferenciaEfectivo>=0?'+':'')+fmtM(c.diferenciaEfectivo)}</td>
+      <td>${fmtM(c.digitalContado)}</td>
+      <td class="${clsDig}" style="font-weight:700">${(c.diferenciaDigital>=0?'+':'')+fmtM(c.diferenciaDigital)}</td>
+      <td style="font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text3)">${c.notas||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── CAJA ──
+function renderCaja(){
+  const mes=document.getElementById('caja-mes').value;
+  const movs=[
+    ...db.ventas.filter(v=>v.fecha.startsWith(mes)).map(v=>({fecha:v.fecha,concepto:'Venta: '+v.producto,tipo:'Ingreso',medio:v.medio,monto:v.total})),
+    ...db.gastos.filter(g=>g.fecha.startsWith(mes)).map(g=>({fecha:g.fecha,concepto:g.desc,tipo:'Egreso',medio:g.medio,monto:g.monto}))
+  ].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const saldos={Efectivo:0,Transferencia:0,'Mercado Pago':0};
+  db.ventas.filter(v=>v.fecha.startsWith(mes)).forEach(v=>{if(saldos[v.medio]!==undefined)saldos[v.medio]+=v.total;});
+  db.gastos.filter(g=>g.fecha.startsWith(mes)).forEach(g=>{if(saldos[g.medio]!==undefined)saldos[g.medio]-=g.monto;});
+  document.getElementById('caja-saldos').innerHTML=Object.entries(saldos).map(([k,v])=>`
+    <div class="metric"><div class="ml">${k}</div><div class="mv ${v>=0?'pos':'neg'}">${fmtM(v)}</div></div>
+  `).join('');
+  const tb=document.getElementById('tabla-caja');
+  if(!movs.length){tb.innerHTML='<tr><td colspan="5" class="er">Sin movimientos en este período</td></tr>';return;}
+  tb.innerHTML=movs.map(m=>`<tr>
+    <td>${fmtDate(m.fecha)}</td>
+    <td style="font-size:11px">${m.concepto}</td>
+    <td><span class="b ${m.tipo==='Ingreso'?'b-g':'b-r'}">${m.tipo}</span></td>
+    <td>${bMedio(m.medio)}</td>
+    <td style="font-weight:700" class="${m.tipo==='Ingreso'?'pos':'neg'}">${m.tipo==='Ingreso'?'+':'-'}${fmtM(m.monto)}</td>
+  </tr>`).join('');
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const mes=mesHoy();
+  const vMes=db.ventas.filter(v=>v.fecha.startsWith(mes));
+  const gMes=db.gastos.filter(g=>g.fecha.startsWith(mes));
+  const totalV=vMes.reduce((a,v)=>a+v.total,0);
+  const totalG=gMes.reduce((a,g)=>a+g.monto,0);
+  const totalGan=vMes.reduce((a,v)=>a+(v.ganancia_neta||0),0);
+  const neto=totalGan-totalG;
+  const uds=vMes.reduce((a,v)=>a+v.cantidad,0);
+  const stockTotal=db.stock.reduce((a,p)=>a+p.stock,0);
+  const agotados=db.stock.filter(p=>p.stock===0).length;
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric"><div class="ml">Ventas del mes</div><div class="mv pos">${fmtM(totalV)}</div><div class="ms">${uds} unidades</div></div>
+    <div class="metric"><div class="ml">Ganancia neta</div><div class="mv pos">${fmtM(totalGan)}</div></div>
+    <div class="metric"><div class="ml">Resultado neto</div><div class="mv ${neto>=0?'pos':'neg'}">${fmtM(neto)}</div><div class="ms">tras gastos op.</div></div>
+    <div class="metric"><div class="ml">Stock total</div><div class="mv neu">${stockTotal} ud</div><div class="ms">${agotados} agotados</div></div>
+  `;
+  document.getElementById('dash-resumen').innerHTML=`
+    <div class="rr"><span>Ventas totales</span><span class="pos">${fmtM(totalV)}</span></div>
+    <div class="rr"><span>Ganancia neta productos</span><span class="pos">${fmtM(totalGan)}</span></div>
+    <div class="rr"><span>Gastos operativos</span><span class="neg">-${fmtM(totalG)}</span></div>
+    <div class="rr"><span>Resultado neto</span><span class="${neto>=0?'pos':'neg'}">${fmtM(neto)}</span></div>
+  `;
+  const ultimas=[...db.ventas].reverse().slice(0,6);
+  document.getElementById('dash-ultimas').innerHTML=!ultimas.length
+    ?'<p style="color:var(--text3);font-size:12px;padding:14px 0">Sin ventas registradas aún</p>'
+    :ultimas.map(v=>`<div class="rr"><span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px">${v.producto}</span><span class="pos" style="font-weight:700;flex-shrink:0">${fmtM(v.total)}</span></div>`).join('');
+
+  // ── Paneles avanzados de inteligencia de stock ──
+  const valorCosto=db.stock.reduce((a,p)=>a+p.stock*calcularRentabilidad(p).costoPesos,0);
+  const valorVentaStock=db.stock.reduce((a,p)=>a+p.stock*(p.precio||0),0);
+  const gananciaPotencial=valorVentaStock-valorCosto;
+  document.getElementById('dash-capital-metrics').innerHTML=`
+    <div class="metric"><div class="ml">Capital invertido</div><div class="mv amb">${fmtM(valorCosto)}</div><div class="ms">stock al costo</div></div>
+    <div class="metric"><div class="ml">Valor stock a venta</div><div class="mv neu">${fmtM(valorVentaStock)}</div></div>
+    <div class="metric"><div class="ml">Ganancia potencial</div><div class="mv pos">${fmtM(gananciaPotencial)}</div><div class="ms">si se vende todo el stock</div></div>
+    <div class="metric"><div class="ml">Capital inmovilizado en clavados</div><div class="mv neg">${fmtM(db.stock.filter(p=>p.stock>0&&(diasSinVenta(p.nombre)===null||diasSinVenta(p.nombre)>=30)).reduce((a,p)=>a+p.stock*calcularRentabilidad(p).costoPesos,0))}</div><div class="ms">30+ días sin venta</div></div>
+  `;
+
+  // Top productos vendidos (30 días)
+  const ventasPorProducto={};
+  ventasEnVentanaTodos(30).forEach(v=>{
+    ventasPorProducto[v.producto]=(ventasPorProducto[v.producto]||0)+v.cantidad;
+  });
+  const topProductos=Object.entries(ventasPorProducto).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  document.getElementById('dash-top-productos').innerHTML=!topProductos.length
+    ?'<p style="color:var(--text3);font-size:12px;padding:14px 0">Sin ventas en los últimos 30 días</p>'
+    :topProductos.map(([nombre,cant])=>`<div class="rr"><span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px">${nombre}</span><span class="pos" style="font-weight:700;flex-shrink:0">${cant} ud</span></div>`).join('');
+
+  // Alertas de reposición (urgentes + recomendadas)
+  const analizadosDash=db.stock.map(analizarProducto);
+  const alertas=analizadosDash.filter(p=>p.estado==='urgente'||p.estado==='recomendada')
+    .sort((a,b)=>a.diasCobertura-b.diasCobertura).slice(0,6);
+  document.getElementById('dash-alertas-repo').innerHTML=!alertas.length
+    ?'<p style="color:var(--text3);font-size:12px;padding:14px 0">Sin alertas de reposición por ahora</p>'
+    :alertas.map(p=>`<div class="rr"><span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px">${p.nombre}</span>${badgeEstado(p.estado)}</div>`).join('');
+
+  // Productos clavados (top 6 por antigüedad)
+  const clavadosDash=db.stock.filter(p=>p.stock>0)
+    .map(p=>({...p,dias:diasSinVenta(p.nombre)}))
+    .filter(p=>p.dias===null||p.dias>=30)
+    .sort((a,b)=>{
+      if(a.dias===null&&b.dias===null)return 0;
+      if(a.dias===null)return -1;
+      if(b.dias===null)return 1;
+      return b.dias-a.dias;
+    }).slice(0,6);
+  document.getElementById('dash-clavados').innerHTML=!clavadosDash.length
+    ?'<p style="color:var(--text3);font-size:12px;padding:14px 0">No hay productos clavados</p>'
+    :clavadosDash.map(p=>`<div class="rr"><span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px">${p.nombre}</span><span class="neg" style="font-weight:700;flex-shrink:0">${p.dias===null?'Nunca vendido':p.dias+' d'}</span></div>`).join('');
+
+  // Próximos a agotarse (menor cobertura, con rotación activa)
+  const porAgotar=analizadosDash.filter(p=>p.promDiario>0&&p.stock>0)
+    .sort((a,b)=>a.diasCobertura-b.diasCobertura).slice(0,6);
+  document.getElementById('dash-por-agotar').innerHTML=!porAgotar.length
+    ?'<p style="color:var(--text3);font-size:12px;padding:14px 0">Sin suficientes ventas para estimar agotamiento</p>'
+    :porAgotar.map(p=>`<div class="rr"><span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px">${p.nombre}</span><span class="${p.diasCobertura<10?'neg':'amb'}" style="font-weight:700;flex-shrink:0">${Math.round(p.diasCobertura)} d</span></div>`).join('');
+
+  // Ranking inteligente de compras (top 8)
+  const orden={urgente:0,recomendada:1,suficiente:2,'no-comprar':3,'sin-stock-sin-venta':4};
+  const rankingDash=[...analizadosDash].sort((a,b)=>{
+    if(orden[a.estado]!==orden[b.estado])return orden[a.estado]-orden[b.estado];
+    return a.diasCobertura-b.diasCobertura;
+  }).slice(0,8);
+  document.getElementById('dash-ranking-compras').innerHTML=rankingDash.map(p=>{
+    const cobTxt=p.diasCobertura===Infinity?'∞':(p.promDiario>0?Math.round(p.diasCobertura)+' d':'—');
+    return`<tr>
+      <td style="font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.nombre}</td>
+      <td style="font-weight:700">${p.stock}</td>
+      <td>${cobTxt}</td>
+      <td>${badgeEstado(p.estado)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function ventasEnVentanaTodos(dias){
+  const limite=new Date();
+  limite.setDate(limite.getDate()-dias);
+  return db.ventas.filter(v=>new Date(v.fecha)>=limite);
+}
+
+// ── WOOCOMMERCE ──
+window.wooConectado=false;
+
+function guardarConfigWoo(){
+  const url=document.getElementById('woo-url').value.trim().replace(/\/$/,'');
+  const key=document.getElementById('woo-key').value.trim();
+  const secret=document.getElementById('woo-secret').value.trim();
+  if(!url||!key||!secret){alert('Completá todos los campos');return;}
+  db.wooConfig={url,key,secret};
+  save();
+  toast('Configuración guardada ✓');
+}
+
+async function probarConexionWoo(){
+  const url=document.getElementById('woo-url').value.trim().replace(/\/$/,'');
+  const key=document.getElementById('woo-key').value.trim();
+  const secret=document.getElementById('woo-secret').value.trim();
+  if(!url||!key||!secret){alert('Completá todos los campos primero');return;}
+  setWooEstado('connecting','Conectando...');
+  try{
+    const resultado=await wooRequest(url,key,secret,'GET','products?per_page=1');
+    if(resultado.ok){
+      setWooEstado('ok','Conectado ✓ — API respondió correctamente');
+      window.wooConectado=true;
+      db.wooConfig={url,key,secret,conectado:true};
+      save();
+      guardarConfigWoo();
+      document.getElementById('btn-sync-todo').disabled=false;
+      document.getElementById('woo-status-badge').style.display='inline';
+      cargarMapeoWoo(url,key,secret);
+    }else{
+      setWooEstado('error',`Error: ${resultado.error||'respuesta inválida'}`);
+      window.wooConectado=false;
+    }
+  }catch(e){
+    setWooEstado('error','No se pudo conectar. Verificá la URL y las credenciales.');
+    window.wooConectado=false;
+  }
+}
+
+function setWooEstado(estado,texto){
+  const dot=document.getElementById('woo-dot');
+  const txt=document.getElementById('woo-estado-txt');
+  txt.textContent=texto;
+  const colores={ok:'var(--green)',error:'var(--red)',connecting:'var(--amber)'};
+  dot.style.background=colores[estado]||'var(--text3)';
+}
+
+async function wooRequest(url,key,secret,method,endpoint,body){
+  // En Electron, usamos IPC para evitar CORS. En navegador, usamos fetch directo.
+  if(window.electronAPI&&window.electronAPI.wooRequest){
+    return await window.electronAPI.wooRequest({url,key,secret,method,endpoint,body});
+  }
+  // Fallback para desarrollo en navegador (puede fallar por CORS según el servidor)
+  const auth='Basic '+btoa(key+':'+secret);
+  const opts={method,headers:{Authorization:auth,'Content-Type':'application/json'}};
+  if(body)opts.body=JSON.stringify(body);
+  const res=await fetch(`${url}/wp-json/wc/v3/${endpoint}`,opts);
+  if(!res.ok)return{ok:false,error:`HTTP ${res.status}`};
+  const data=await res.json();
+  return{ok:true,data};
+}
+
+async function cargarMapeoWoo(url,key,secret){
+  const info=document.getElementById('woo-mapeo-info');
+  info.textContent='Cargando productos de WooCommerce...';
+  try{
+    const r=await wooRequest(url,key,secret,'GET','products?per_page=100&stock_management=true');
+    if(!r.ok){info.textContent='No se pudieron cargar los productos de WooCommerce.';return;}
+    const wooProductos=r.data||[];
+    const tb=document.getElementById('tabla-woo-mapeo');
+    const tbody=document.getElementById('tabla-woo-mapeo').querySelector?document.getElementById('tabla-woo-mapeo'):document.getElementById('tabla-woo-mapeo');
+    document.getElementById('woo-mapeo-tabla').style.display='block';
+    info.style.display='none';
+    const tbBody=document.getElementById('tabla-woo-mapeo');
+    // Guardar los productos de WC para el mapeo
+    db.wooProductos=wooProductos.map(p=>({id:p.id,sku:p.sku,nombre:p.name,stock:p.stock_quantity}));
+    save();
+    renderTablaMapeo();
+  }catch(e){
+    info.textContent='Error al cargar productos de WooCommerce: '+e.message;
+  }
+}
+
+function renderTablaMapeo(){
+  const tbody=document.getElementById('tabla-woo-mapeo');
+  const wooProds=db.wooProductos||[];
+  if(!wooProds.length){tbody.innerHTML='<tr><td colspan="4" class="er">Sin productos en WooCommerce</td></tr>';return;}
+  tbody.innerHTML=wooProds.slice(0,20).map(wp=>{
+    const local=db.stock.find(p=>p.nombre.toLowerCase()===wp.nombre.toLowerCase()||p.nombre.toLowerCase().includes(wp.sku.toLowerCase()));
+    const estado=local
+      ?'<span class="b b-g">Mapeado</span>'
+      :'<span class="b b-r">Sin match local</span>';
+    return`<tr>
+      <td style="font-size:11px">${local?local.nombre:'—'}</td>
+      <td style="font-size:11px;color:var(--text3)">${wp.sku||'sin SKU'}</td>
+      <td>${wp.stock??'—'}</td>
+      <td>${estado}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function sincronizarStockWoo(producto,nuevoStock){
+  if(!db.wooConfig||!db.wooConfig.conectado)return;
+  const {url,key,secret}=db.wooConfig;
+  const wooProds=db.wooProductos||[];
+  // Buscar el producto en WooCommerce por nombre o SKU
+  const wp=wooProds.find(p=>
+    p.nombre.toLowerCase()===producto.nombre.toLowerCase()||
+    producto.nombre.toLowerCase().includes((p.sku||'').toLowerCase())
+  );
+  if(!wp){console.log('WC: producto no encontrado para sincronizar:',producto.nombre);return;}
+  try{
+    await wooRequest(url,key,secret,'PUT',`products/${wp.id}`,{stock_quantity:nuevoStock,manage_stock:true});
+    console.log(`WC: stock de "${producto.nombre}" actualizado a ${nuevoStock}`);
+  }catch(e){
+    console.error('WC sync error:',e);
+  }
+}
+
+async function sincronizarTodoElStock(){
+  if(!db.wooConfig||!db.wooConfig.conectado){alert('Conectá WooCommerce primero');return;}
+  const btn=document.getElementById('btn-sync-todo');
+  btn.textContent='Sincronizando...';btn.disabled=true;
+  let ok=0,fail=0;
+  for(const p of db.stock){
+    try{
+      await sincronizarStockWoo(p,p.stock);
+      ok++;
+    }catch(e){fail++;}
+  }
+  btn.textContent='Sincronizar todo el stock ahora';btn.disabled=false;
+  toast(`Sincronización completa: ${ok} ok${fail?`, ${fail} sin match`:''}`);
+}
+
+function renderWooConfig(){
+  if(!db.wooConfig)return;
+  document.getElementById('woo-url').value=db.wooConfig.url||'';
+  document.getElementById('woo-key').value=db.wooConfig.key||'';
+  document.getElementById('woo-secret').value=db.wooConfig.secret||'';
+  if(db.wooConfig.conectado){
+    window.wooConectado=true;
+    setWooEstado('ok','Conectado ✓');
+    document.getElementById('btn-sync-todo').disabled=false;
+    document.getElementById('woo-status-badge').style.display='inline';
+    if(db.wooProductos&&db.wooProductos.length){
+      document.getElementById('woo-mapeo-tabla').style.display='block';
+      document.getElementById('woo-mapeo-info').style.display='none';
+      renderTablaMapeo();
+    }
+  }
+}
+
+// ── LOGIN / ROLES ──
+// IMPORTANTE: esto es un control de acceso simple a nivel de interfaz (pensado para que
+// Aldana solo vea lo que le corresponde en el uso diario). No es seguridad real: el
+// código y las claves quedan visibles para quien abra el archivo. No usar para datos
+// realmente sensibles si esto se sube a un servidor público.
+const USUARIOS = {
+  mercedes: { pass: 'raf2026', rol: 'admin', nombre: 'Mercedes' },
+  aldana:   { pass: 'aldana2026', rol: 'aldana', nombre: 'Aldana' }
+};
+
+// Secciones visibles para el rol "aldana"
+const SECCIONES_ALDANA = ['aldana','ventas'];
+
+window.usuarioActual = null;
+
+function intentarLogin(){
+  const u = document.getElementById('login-user').value.trim().toLowerCase();
+  const p = document.getElementById('login-pass').value;
+  const cuenta = USUARIOS[u];
+  const err = document.getElementById('login-error');
+  if(!cuenta || cuenta.pass !== p){
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  window.usuarioActual = { user: u, rol: cuenta.rol, nombre: cuenta.nombre };
+  sessionStorage.setItem('vapesraf_sesion', JSON.stringify(window.usuarioActual));
+  document.getElementById('login-screen').style.display = 'none';
+  aplicarRolUI();
+}
+
+// Registramos el botón de login con click (cubre mouse/desktop y la mayoría de
+// los navegadores mobile). Se hace acá, fuera de cualquier función async, para
+// que quede activo apenas el DOM existe, sin depender de load()/init().
+(function registrarBotonLogin(){
+  const btn = document.getElementById('btn-login-entrar');
+  if(!btn) return;
+  let yaEjecutado = false;
+  const disparar = (e)=>{
+    if(e) e.preventDefault();
+    if(yaEjecutado) return; // evita doble disparo si touchend y click llegan ambos
+    yaEjecutado = true;
+    intentarLogin();
+    setTimeout(()=>{ yaEjecutado = false; }, 250);
+  };
+  btn.addEventListener('click', disparar);
+  btn.addEventListener('touchend', disparar, {passive:false});
+})();
+
+function cerrarSesion(){
+  sessionStorage.removeItem('vapesraf_sesion');
+  window.usuarioActual = null;
+  location.reload();
+}
+
+function aplicarRolUI(){
+  const rol = window.usuarioActual ? window.usuarioActual.rol : null;
+  const esAldana = rol === 'aldana';
+
+  // Mostrar/ocultar botones de navegación según el rol
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    const onclick = btn.getAttribute('onclick') || '';
+    const match = onclick.match(/go\('([a-z]+)'/);
+    const seccionId = match ? match[1] : null;
+    if(esAldana && seccionId && !SECCIONES_ALDANA.includes(seccionId)){
+      btn.style.display = 'none';
+    } else {
+      btn.style.display = '';
+    }
+  });
+
+  // Indicador de usuario + botón de salir en el pie de la barra lateral
+  const foot = document.getElementById('sidebar-foot');
+  if(foot && !document.getElementById('sidebar-foot-user')){
+    const userBlock = document.createElement('div');
+    userBlock.id = 'sidebar-foot-user';
+    userBlock.innerHTML = `${window.usuarioActual.nombre} · <button onclick="cerrarSesion()" style="background:none;border:none;color:var(--cyan);cursor:pointer;font-size:inherit;font-family:inherit;padding:0">Salir</button>`;
+    foot.parentNode.insertBefore(userBlock, foot.nextSibling);
+  }
+
+  // Si es Aldana, la dejamos directo en su sección y bloqueamos el dashboard
+  if(esAldana){
+    const btnAldana = document.querySelector("button.nav-btn[onclick*=\"go('aldana'\"]");
+    go('aldana', btnAldana);
+  }
+}
+
+// Intercepta go() para que Aldana no pueda entrar a otras secciones aunque
+// se manipule el DOM o se llame la función directamente desde la consola.
+const _goOriginal = go;
+go = function(id, btn){
+  const rol = window.usuarioActual ? window.usuarioActual.rol : null;
+  if(rol === 'aldana' && !SECCIONES_ALDANA.includes(id)){
+    id = 'aldana';
+    btn = document.querySelector("button.nav-btn[onclick*=\"go('aldana'\"]");
+  }
+  _goOriginal(id, btn);
+};
+
+function chequearSesionGuardada(){
+  const raw = sessionStorage.getItem('vapesraf_sesion');
+  if(raw){
+    try{
+      window.usuarioActual = JSON.parse(raw);
+      document.getElementById('login-screen').style.display = 'none';
+    }catch(e){}
+  }
+}
+
+chequearSesionGuardada();
+load().then(()=>{
+  init();
+  if(window.usuarioActual){
+    aplicarRolUI();
+  }
+});
+</script>
+</body>
+</html>
